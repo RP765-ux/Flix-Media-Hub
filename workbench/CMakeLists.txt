@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.21)
+project(SceneHubEnhancement LANGUAGES CXX)
+set(CMAKE_AUTOMOC ON)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick)
+add_library(scenehubenhancement MODULE preview_runner.cpp homereel.h)
+target_link_libraries(scenehubenhancement PRIVATE Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick user32)
+target_compile_features(scenehubenhancement PRIVATE cxx_std_17)

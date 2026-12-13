@@ -1,0 +1,19 @@
+SceneHub's Enhancement workbench uses these upstream components.
+
+FSRCNNX x2 8-0-4-1 is the unmodified shader from igv's
+FSRCNN-TensorFlow release 1.1. Its header carries the LGPL-3.0-or-later notice.
+https://github.com/igv/FSRCNN-TensorFlow/releases/tag/1.1
+
+Anime4K Upscale CNN x2 S is the unmodified shader from bloc97's
+Anime4K release v4.0.1. The shader includes its MIT notice.
+https://github.com/bloc97/Anime4K/releases/tag/v4.0.1
+
+The vs-mlrt preview uses VSNCNN and Ani4Kv2-G6i2-UltraCompact.onnx
+from the VSNCNN and contrib-models assets of vs-mlrt v15.16.
+https://github.com/AmusementClub/vs-mlrt/releases/tag/v15.16
+https://github.com/AmusementClub/vs-mlrt/tree/v15.16
+
+VapourSynth R73, FFMS2 5.0 and Python 3.14.7 provide the portable preview host.
+https://github.com/vapoursynth/vapoursynth/releases/tag/R73
+https://github.com/FFMS/ffms2/releases/tag/5.0
+https://www.python.org/downloads/release/python-3147/

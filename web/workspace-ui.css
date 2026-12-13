@@ -1,0 +1,101 @@
+/* Honor page visibility even when a skin assigns display:grid or flex. */
+html body [hidden] { display: none !important; }
+#previewSettingsView .metadata-page-heading > p,
+#previewSettingsView .detail-kicker,
+#previewSettingsView .metadata-panel-heading p,
+#previewSettingsView .metadata-status-pill:not([id]),
+#previewSettingsView label > small:not([id]),
+#previewSettingsView .skin-settings-card p,
+#previewSettingsView .skin-settings-card-head small,
+#customLibrariesSection .section-heading p,
+#customLibrariesSection .folder-library-import > small,
+#customLibrariesSection .custom-library-subheading p { display: none; }
+.settings-group { border: 1px solid var(--line); border-radius: 14px; margin: 12px 0; background: var(--panel); }
+.settings-group > summary { cursor: pointer; padding: 18px 22px; font-size: 17px; font-weight: 700; }
+#previewSettingsView .settings-group > .metadata-panel { border: 0; margin: 0; box-shadow: none; padding-top: 4px; }
+#previewSettingsView .skin-settings-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+#previewSettingsView .skin-settings-card { min-height: 95px; }
+.collection-actions { display: flex; gap: 10px; order: 2; margin-left: auto; }
+.custom-library-section-heading { align-items: center; }
+#collectionEditor { padding: 18px; border: 1px solid var(--line); border-radius: 14px; margin-bottom: 20px; }
+#collectionEditor .custom-library-random-controls { margin: 20px 0; }
+#collectionCreatePanel { margin-bottom: 20px; }
+#customLibrariesSection:not(.is-editing) .custom-library-select,
+#customLibrariesSection:not(.is-editing) .custom-library-collapse,
+#customLibrariesSection:not(.is-editing) [data-edit-custom-library-icon],
+#customLibrariesSection:not(.is-editing) .custom-library-delete { display: none; }
+#customLibrariesSection:not(.is-editing) .custom-library-tile { grid-template-columns: minmax(0, 1fr) 44px; }
+#customLibrariesSection .custom-library-open { min-width: 0; }
+html[data-shorts-layout^="portrait"] #shortsLayout .shorts-player-column { max-width: 620px; }
+html[data-shorts-layout^="portrait"] #shortsLayout .shorts-player-wrap {
+  --portrait-height: min(720px, 100dvh - 230px);
+  grid-template-columns: minmax(0, calc(var(--portrait-height) * .5625)) 58px;
+  justify-content: center;
+}
+html[data-shorts-layout="portrait-v2"] #shortsLayout .shorts-player-wrap {
+  --portrait-height: min(864px, 120dvh - 276px, var(--portrait-available-height, 100dvh - 180px));
+}
+html[data-shorts-layout^="portrait"] #shortsLayout #shortsPlayer { aspect-ratio: 9 / 16; }
+#shortsPlayer video.shorts-deck { object-fit: contain; }
+html[data-shorts-layout^="portrait"] #shortsPlayer .shorts-mode-indicator { display: none; }
+@media (max-width: 560px) {
+  html[data-shorts-layout^="portrait"] #shortsLayout .shorts-player-wrap { grid-template-columns: minmax(0, 1fr) 46px; }
+  html[data-shorts-layout^="portrait"] #shortsLayout .shorts-action-rail { flex-direction: column; }
+}
+.shorts-layout-setting { display: grid; gap: 8px; max-width: 480px; }
+
+.shorts-player { --shorts-toolbar: 66px; }
+#shortsPicture { position: absolute; inset: var(--shorts-toolbar) 1px; pointer-events: none; }
+.shorts-advance-toggle { padding: 7px; width: 100%; min-width: 0; max-width: 72px; font-size: 11px; line-height: 1.2; }
+.shorts-advance-toggle[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+body.pmc-window-fullscreen.pmc-native-player-open, html:has(body.pmc-window-fullscreen.pmc-native-player-open) {
+  overflow: hidden !important;
+  scrollbar-gutter: auto;
+}
+.m08-more-panel { max-height: max(166px, calc(100dvh - 120px)); overflow-y: auto; }
+.enhancement-workbench { display: grid; grid-template-columns: minmax(240px, 320px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.enhancement-options, .enhancement-options label { display: grid; gap: 10px; min-width: 0; }
+.enhancement-options { gap: 16px; }
+.enhancement-options hr { border: 0; border-top: 1px solid var(--line); width: 100%; }
+.enhancement-options input, .enhancement-options select {
+  width: 100%; min-width: 0; padding: 10px;
+  border-radius: 8px; border: 1px solid var(--line); color: var(--text); background: var(--bg);
+}
+.enhancement-source, .enhancement-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+#enhancementFilename { overflow-wrap: anywhere; }
+.enhancement-stage {
+  aspect-ratio: 16 / 9; display: grid; place-items: center; overflow: hidden;
+  border: 1px solid var(--line); background: #050506; color: #ddd; border-radius: 12px; text-align: center;
+}
+.enhancement-stage video { width: 100%; height: 100%; object-fit: contain; }
+.enhancement-comparison .enhancement-actions { margin-top: 14px; }
+.enhancement-actions [aria-pressed="true"] { border-color: var(--accent); }
+#enhancementProgress, #liveEnhancementStatus { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+@media (max-width: 750px) { .enhancement-workbench { grid-template-columns: minmax(0, 1fr); } }
+
+html[data-shorts-layout="portrait-v3"] #shortsLayout {
+  --portrait-v3-aspect: var(--shorts-source-aspect, .5625);
+}
+html[data-shorts-layout="portrait-v3"] #shortsLayout .shorts-player-column { max-width: 1160px; }
+html[data-shorts-layout="portrait-v3"] #shortsLayout .shorts-player-wrap {
+  --portrait-v3-height: min(900px, calc(var(--portrait-available-height, 100dvh - 180px) - 134px));
+  --portrait-v3-width: min(1050px, 78dvw);
+  grid-template-columns: minmax(0, min(var(--portrait-v3-width), calc(var(--portrait-v3-height) * var(--portrait-v3-aspect)))) 58px;
+}
+html[data-shorts-layout="portrait-v3"] #shortsLayout #shortsPlayer {
+  aspect-ratio: auto;
+  border-radius: 0;
+  padding-block: var(--shorts-toolbar);
+}
+html[data-shorts-layout="portrait-v3"] #shortsPicture {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  aspect-ratio: var(--portrait-v3-aspect);
+}
+@media (max-width: 560px) {
+  html[data-shorts-layout="portrait-v3"] #shortsLayout .shorts-player-wrap {
+    --portrait-v3-width: calc(100dvw - 76px);
+    grid-template-columns: minmax(0, min(var(--portrait-v3-width), calc(var(--portrait-v3-height) * var(--portrait-v3-aspect)))) 46px;
+  }
+}

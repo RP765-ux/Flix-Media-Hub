@@ -1,0 +1,98 @@
+:root { color-scheme:dark; -webkit-text-size-adjust:100%; --phone-dock:66px; }
+html,body { max-width:100vw; overflow-x:clip; overscroll-behavior-x:none; }
+body { padding-bottom:var(--phone-dock)!important; }
+button, summary, a { touch-action:manipulation; -webkit-tap-highlight-color:#ff485433; }
+#phoneNav {
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:var(--phone-dock);
+  position:fixed;inset:auto 0 0;background:#16161dfa;border-top:1px solid #ffffff1f;
+  box-shadow:0 -6px 24px #0002;z-index:80;
+}
+#phoneNav button,#phoneMenu button {font:600 12px/1.2 system-ui;color:#bcbcc7;background:none;border:0;min-width:0;}
+#phoneNav button {display:grid;justify-items:center;align-content:center;gap:4px;}
+#phoneNav button[aria-current=page] {color:#ff6278;}
+#phoneNav button:active,#phoneMenu button:active {background:#ffffff1c;}
+#phoneNav svg {width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linejoin:round;stroke-linecap:round;}
+#phoneMenu {position:fixed;inset:auto 0 8px;width:min(480px,96vw);max-height:83dvh;margin:0 auto;background:#1b1b23;color:white;border:1px solid #ffffff24;border-radius:22px;padding:16px;}
+#phoneMenu::backdrop {background:#000a;}
+#phoneMenu header {display:flex;align-items:center;justify-content:space-between;font:600 20px system-ui;padding:0 0 10px 6px;}
+#phoneMenu header button {width:44px;height:44px;font-size:26px;}
+#phoneMenu section {display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+#phoneMenu section button {background:#292932;border-radius:13px;text-align:left;font-size:14px;padding:14px;color:#eeeef3;min-height:54px;}
+#phoneMenu section button:last-child {color:#ff778a;}
+#phoneNav[hidden],body .topbar .main-nav,#accountAdmin,#resetDesktopPlaybackBtn {display:none!important;}
+body .topbar {display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-height:56px!important;height:auto!important;padding:8px 14px!important;}
+body .topbar .header-actions {display:flex!important;align-items:center;flex:1 1 auto;min-width:0;gap:6px!important;justify-content:flex-end;}
+body .topbar .search-box {display:flex!important;min-width:0!important;flex:1 1 auto!important;max-width:520px!important;width:auto!important;}
+body #searchInput {min-width:0;width:100%;font-size:15px;}
+body .topbar .brand {flex:0 0 auto!important;}
+body #shortsPlayer {touch-action:pan-x;}
+#phoneSmoothRetry {position:absolute;bottom:32%;left:50%;transform:translateX(-50%);min-height:46px;white-space:nowrap;z-index:40;}
+#phoneSmoothRetry[hidden] {display:none!important;}
+body #shortsView #shortsPlayer:not(:fullscreen) {min-height:160px;max-height:calc(100vh - var(--phone-dock) - 134px);}
+body #shortsView {max-width:100vw;padding-bottom:var(--phone-dock);}
+body #shortsView .shorts-player:not(:fullscreen) {max-height:calc(100dvh - var(--phone-dock) - 134px);}
+#playerOverlay .control-row {max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;}
+#playerOverlay .control-group {flex-shrink:0;}
+#playerOverlay .player-tools-panel {max-width:96vw;max-height:88dvh;overflow:auto;}
+#globalToast {bottom:calc(12px + var(--phone-dock))!important;}
+@media(max-width:760px){
+  body .topbar .brand>span:not(.brand-mark),body #accountBtn,body #scanBtn,body .skin-switcher-label,body .skin-switcher-caret {display:none!important;}
+  body .topbar .brand-mark {width:34px;height:34px;}
+  body #skinSwitcherBtn {min-width:36px;width:36px;padding:5px!important;justify-content:center;}
+  body #skinSwitcherPopover {position:fixed;inset:60px 10px auto auto;max-width:calc(100vw - 20px);max-height:75dvh;overflow:auto;}
+  body .topbar #randomAllBtn {min-width:36px;width:36px;height:40px;}
+  body :is(.movie-grid,.actor-grid,.series-grid) {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;}
+  body :is(.actor-modal,.detail-modal,.account-modal,.metadata-panel,.master-box,.gallery-fields,.shorts-player-column,.shorts-player-wrap) {min-width:0;max-width:100%;box-sizing:border-box;}
+  body :is(.metadata-panel,.master-box,.account-modal,.detail-modal,.actor-modal) {overflow-wrap:anywhere;}
+  body :is(.metadata-panel,.master-box,.account-modal,.detail-modal,.actor-modal) :is(input,select,textarea) {min-width:0;max-width:100%;}
+  body .actor-overlay,body #detailModal {padding:6px!important;}
+  body #playerControls {padding-inline:10px!important;}
+  #playerOverlay .control-group button {min-width:40px;min-height:40px;}
+  #playerOverlay .control-row {flex-wrap:nowrap!important;justify-content:start!important;gap:10px;}
+  #playerOverlay .control-group {flex-wrap:nowrap!important;width:auto!important;}
+  #playerOverlay .volume-group input {display:none;}
+  #playerOverlay .player-topline {padding:10px!important;max-width:100%;}
+}
+@media(orientation:landscape) and (max-height:500px) {
+  :root {--phone-dock:48px;}
+  #phoneNav button {display:flex;align-items:center;justify-content:center;gap:6px;}
+  body .topbar {position:relative!important;}
+}
+@media(max-width:600px){
+  #playerOverlay #playerControls .control-row {
+    display:flex!important;flex-flow:column nowrap!important;align-items:stretch!important;
+    gap:6px;overflow:visible;max-width:100%;height:auto;
+  }
+  #playerOverlay #playerControls .control-group {
+    justify-content:space-evenly;gap:3px;width:100%!important;
+    display:flex;min-width:0;max-width:100%;flex-wrap:wrap!important;
+  }
+  #playerOverlay #playerControls .control-btn {min-width:37px;min-height:38px;width:38px;height:38px;}
+  #playerOverlay #qualitySelect {width:90px;min-width:0;max-width:27vw;}
+  #playerOverlay #playerControls .player-bonus-control:has(button[hidden]:first-child) {display:none;}
+  #playerOverlay #playerControls .right-controls {padding:0;margin:0;}
+  #playerOverlay .chapter-control:disabled {display:none!important;}
+  body #shortsView .shorts-player:not(:fullscreen) {aspect-ratio:auto;height:clamp(210px,calc(100vh - 446px),68vh);height:clamp(210px,calc(100dvh - 446px),68dvh);}
+  #playerOverlay #playerControls .control-row .right-controls {display:contents!important;}
+  #playerOverlay #playerControls .control-row {flex-direction:row!important;flex-wrap:wrap!important;justify-content:center!important;column-gap:4px;}
+  #playerOverlay #playerControls .control-group:not(.right-controls) {flex:1 0 auto!important;width:auto!important;}
+}
+/* Transparent player region over a hardware TextureView. Keep app controls in the foreground. */
+html.native-stage,html.native-clip,html.native-stage body,html.native-clip body,
+html.native-stage body #playerOverlay,html.native-stage body #playerStage,
+html.native-clip body #shortsView,html.native-clip body #shortsLayout,html.native-clip body .shorts-player-column,
+html.native-clip body .shorts-player-wrap,html.native-clip body #shortsPlayer {
+  background:transparent!important;backdrop-filter:none!important;
+}
+html.native-stage body::before,html.native-clip body::before,html.native-stage body::after,html.native-clip body::after,
+html.native-clip body #shortsPicture {display:none!important;}
+html.native-stage body> :is(header,main,.actor-overlay,#detailModal,#shortsView,#searchView,#actorModal,#movieImageLibraryView,#actorImageLibraryView) {visibility:hidden!important;}
+html.native-stage video[data-android-stream],html.native-clip video[data-android-stream] {opacity:0!important;}
+html.native-full body #phoneNav {display:none!important;}
+html.native-full.native-clip #shortsPlayer:not(:fullscreen) {
+  position:fixed!important;inset:0!important;z-index:99999!important;border:none!important;
+  width:100vw!important;height:100vh!important;max-height:none!important;max-width:none!important;border-radius:0!important;
+}
+html.native-full.native-clip body :is(.topbar,.shorts-view-header,.shorts-header,.shorts-action-rail,.shorts-rail,#shortsFeedAside) {visibility:hidden!important;}
+html.native-full.native-clip #shortsView *:not(#shortsPlayer):not(#shortsPlayer *) {visibility:hidden!important;}
+html.native-full.native-clip #shortsPlayer {visibility:visible!important;}

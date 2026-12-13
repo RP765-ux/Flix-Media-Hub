@@ -1,0 +1,186 @@
+/* The player reserves this space alongside the native video surface. */
+#sceneDrawer:has(#positionDrawerContent:not([hidden])) {
+  width: min(520px, 96vw);
+  background: #111217;
+  padding: 10px 10px 0 16px;
+  border-left: 1px solid #393a46;
+}
+#positionDrawerContent {
+  --moment-accent: #ff808b;
+  gap: 10px;
+  color: #f8f8fa;
+  scrollbar-color: #4e505c transparent;
+  scroll-padding-top: 112px;
+}
+#positionDrawerContent [hidden], #searchPositionGrid [hidden] { display: none !important; }
+#positionDrawerContent > .position-drawer-header {
+  padding: 6px 2px 8px;
+  background: #111217;
+  margin: 0;
+  min-height: 50px;
+  box-shadow: none;
+}
+#positionDrawerContent .drawer-kicker { display: none; }
+#positionDrawerContent h3 { font-size: 19px; letter-spacing: -.4px; }
+#momentViews {
+  position: sticky;
+  top: 50px;
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr;
+  background: #20222b;
+  padding: 4px;
+  border-radius: 11px;
+  box-shadow: 0 -12px 0 #111217, 0 6px 10px #111217aa;
+  z-index: 15;
+}
+#momentViews button, .related-positions, #clearPositionRelated, .moment-search-hit > button {
+  border: 0;
+  border-radius: 8px;
+  min-height: 34px;
+  line-height: 1.25;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 9px;
+  cursor: pointer;
+  color: #c6c8d4;
+  background: transparent;
+}
+#momentViews button[aria-pressed=true] { background: #393c48; color: white; box-shadow: 0 2px 4px #0003; }
+#sceneMarkCount { margin-left: 3px; color: var(--moment-accent); }
+#positionDrawerContent .position-now-bar {
+  padding: 8px 10px;
+  border-color: #393b48;
+  background: #1b1d25;
+}
+#positionDrawerContent .position-now-bar strong { font-size: 18px; color: white; }
+#positionDrawerContent .position-now-bar small { font-size: 10px; color: var(--moment-accent); }
+#positionDrawerContent .position-now-bar span, #positionDrawerContent .secondary-btn { font-size: 12px; }
+#positionDrawerContent .position-collapsible { border: 0; background: none; }
+#positionDrawerContent .position-collapsible > summary { padding: 6px 0 10px; border: 0; }
+#positionDrawerContent .position-collapsible > summary strong { display: none; }
+#positionDrawerContent .position-collapsible > summary small { margin: 0; text-align: left; font-size: 12px; color: #c1c4d0; }
+#positionDrawerContent .position-collapsible-content { padding: 0 0 12px; }
+#positionDrawerContent:not([data-view=manage]) :is(.position-tool-row,.position-bulk-toolbar,.position-catalog-form,.position-role-help,.position-catalog-admin,.position-card-select) { display: none !important; }
+#positionDrawerContent .position-search-row { grid-template-columns: minmax(0,1fr) minmax(106px, 31%); margin-bottom: 10px; }
+#positionDrawerContent .position-search-row :is(input,select) {
+  font-size: 13px;
+  height: 38px;
+  background: #1b1d25;
+  border-radius: 8px;
+  border-color: #383b48;
+  color: #f8f8fb;
+}
+#positionRelatedBar { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 6px; overflow-wrap: anywhere; }
+#positionDrawerContent .page-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; padding: 0; background: none; border: 0; }
+#positionDrawerContent .page-tools :is(span,label,input,button,select) { font-size: 11px; min-width: 0; }
+#positionDrawerContent .page-tools :is(input,button,select) { padding: 4px 6px; height: 30px; }
+#positionDrawerContent .page-tools span { width: 100%; color: #b7baca; }
+#positionDrawerContent .position-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; }
+#positionDrawerContent .position-card-wrap {
+  background: #1b1d25;
+  border: 1px solid #343743;
+  border-radius: 12px;
+  overflow: hidden;
+  padding: 7px;
+}
+#positionDrawerContent .position-card-wrap:focus-within, #positionDrawerContent .position-card-wrap:hover { border-color: #808594; }
+#positionDrawerContent .position-card { display: flex; flex-direction: column; align-items: stretch; padding: 0; gap: 10px; }
+#positionDrawerContent .position-card :is(img,.position-no-image,.position-card-fragment-preview), .moment-image-error {
+  display: grid;
+  width: 100%;
+  height: clamp(124px, 21vh, 200px);
+  object-fit: contain;
+  object-position: center;
+  background: #101116;
+  border-radius: 8px;
+  place-items: center;
+}
+#positionDrawerContent .position-card-copy { gap: 4px; padding: 0 4px 2px; }
+#positionDrawerContent .position-card-copy strong { font-size: 14px; line-height: 1.25; }
+#positionDrawerContent .position-card-copy small { font-size: 11px; line-height: 1.4; color: #c0c3cf; }
+#positionDrawerContent .position-card-actions { flex-wrap: wrap; gap: 5px; padding: 8px 0 0; }
+#positionDrawerContent .position-card-actions button, .related-positions, #clearPositionRelated, .moment-search-hit > button {
+  min-height: 30px;
+  background: #2b2e39;
+  color: #f1f2f6;
+  border: 1px solid #3c404d;
+  border-radius: 7px;
+  padding: 5px 7px;
+  font-size: 12px;
+  flex: 1 0 auto;
+  white-space: normal;
+  max-width: 100%;
+}
+#positionDrawerContent button.related-positions, #searchPositionGrid .related-positions, .moment-search-hit > button {
+  color: #ffd6db;
+  background: #422831;
+  border-color: #69414e;
+  flex: 0 1 auto;
+  align-self: start;
+}
+#positionDrawerContent .position-card-actions button:hover, #searchPositionGrid .related-positions:hover { background: #444957; color: white; }
+#positionDrawerContent .position-info, #searchPositionGrid .position-info { font-size: 12px; line-height: 1.5; color: #c6c9d5; overflow-wrap: anywhere; }
+.position-info summary { cursor: pointer; padding: 6px 3px 2px; }
+.position-info p { margin: 5px 0; }
+#positionDrawerContent .position-tool-row { flex-wrap: wrap; }
+#positionDrawerContent .position-tool-row > * { height: auto; max-width: 100%; font-size: 12px; }
+#positionDrawerContent .position-image-variant-item { width: 116px; min-width: 116px; flex-basis: 116px; }
+#positionDrawerContent .position-image-variant-item .position-image-variant-mark { width: 100%; height: 95px; }
+#positionDrawerContent .position-image-variant-item :is(img,select,em) { object-fit: contain; font-size: 11px; }
+#positionDrawerContent .position-marker-card { grid-template-columns: minmax(78px, 28%) minmax(0,1fr) auto; border-radius: 12px; padding: 10px; }
+#positionDrawerContent .position-marker-card .position-marker-image { width: 100%; height: 115px; object-fit: contain; }
+#positionDrawerContent .moment-zoom { background: #101116; cursor: zoom-in; padding: 0; border: 0; border-radius: 8px; }
+#positionDrawerContent .position-marker-card :is(strong,.position-time-link), #positionDrawerContent .position-atlas-copy strong { font-size: 14px; }
+#positionDrawerContent .position-marker-card :is(small,p,label,input,button,summary), #positionDrawerContent .position-atlas-copy :is(span,small) { font-size: 12px; }
+#positionDrawerContent .position-marker-edit { grid-column: 1 / -1; }
+#positionDrawerContent .position-marker-card .position-marker-actions { display: grid; gap: 6px; }
+#positionDrawerContent .position-marker-card .position-marker-actions button { min-height: 32px; width: auto; }
+.position-search-queue-controls { flex-wrap: wrap; }
+#searchPositionGrid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 14px; align-items: start; }
+#searchPositionGrid .search-position-card {
+  grid-template-columns: minmax(100px, 32%) minmax(0,1fr);
+  gap: 14px;
+  padding: 14px;
+  border-radius: 14px;
+  align-content: start;
+  background: #1b1d25;
+}
+#searchPositionGrid .search-position-media { width: 100%; height: 165px; aspect-ratio: auto; border: 0; padding: 0; cursor: zoom-in; }
+#searchPositionGrid img, .position-match-thumb img { object-fit: contain; }
+#searchPositionGrid h3 { font-size: 17px; }
+#searchPositionGrid :is(small,p,button,select,.search-position-actions label>span,.search-position-fields span,.search-position-tags span) { font-size: 12px; line-height: 1.4; }
+#searchPositionGrid .search-position-actions button { height: auto; padding: 7px 9px; white-space: normal; }
+#searchPositionGrid :is([data-search-position-scenes],[data-search-position-random]):disabled { display: none; }
+#searchPositionGrid .search-position-scenes-panel { order: 1; min-width: 0; }
+#searchPositionGrid .search-position-actions { order: 2; }
+#searchPositionGrid .search-position-scene-option { display: flex; padding: 0; min-width: 0; align-items: start; gap: 6px; }
+#searchPositionGrid .search-position-scene-thumb { display: none; }
+#searchPositionGrid .search-position-scene-copy :is(strong,small) { white-space: normal; overflow-wrap: anywhere; font-size: 12px; }
+#searchPositionGrid .search-position-scenes-actions { flex-wrap: wrap; }
+#searchPositionGrid .search-position-scenes-actions button { white-space: normal; height: auto; }
+.moment-search-hit { display: grid; gap: 8px; padding: 10px 0; border-bottom: 1px solid #ffffff1f; }
+.moment-search-hit > button { justify-self: start; font-variant-numeric: tabular-nums; }
+.moment-viewer {
+  width: min(860px, 94vw);
+  max-height: 94vh;
+  background: #15161c;
+  color: white;
+  border: 1px solid #424653;
+  border-radius: 16px;
+  margin: auto;
+  padding: 15px;
+}
+.moment-viewer::backdrop { background: #07080beb; }
+.moment-viewer :is(header,footer) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.moment-viewer img { display: block; object-fit: contain; width: 100%; height: min(70vh, 700px); margin: 10px 0; }
+.moment-viewer img[hidden] { display: none; }
+@media(max-width: 600px) {
+  #sceneDrawer:has(#positionDrawerContent:not([hidden])) { padding: 6px; }
+  #searchPositionGrid .search-position-card { grid-template-columns: 1fr; }
+  #positionDrawerContent .position-marker-card { grid-template-columns: 76px minmax(0,1fr); }
+  #positionDrawerContent .position-marker-card .position-marker-actions { display: flex; grid-column: 1 / -1; }
+}
+@media(max-width: 370px) {
+  #positionDrawerContent .position-catalog-grid { grid-template-columns: 1fr; }
+}

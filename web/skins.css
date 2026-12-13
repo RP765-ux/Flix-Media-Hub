@@ -1,0 +1,1505 @@
+/* SceneHub Selectable Skins (Kodi Omega & Awesome Jellyfin inspired)
+   Preserves 100% of existing DOM hooks, theme variables, and native libmpv transparency. */
+
+/* ==========================================================================
+   Skin Switcher Control (Topbar Quick Switcher + Settings Preview Cards)
+   ========================================================================== */
+.skin-switcher {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.skin-switcher-btn {
+  height: 38px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+
+.skin-switcher-btn:hover,
+.skin-switcher-btn[aria-expanded="true"] {
+  background: var(--panel2);
+  border-color: var(--accent2);
+}
+
+.skin-switcher-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  box-shadow: 0 0 0 1px rgba(255,255,255,.25);
+  flex-shrink: 0;
+}
+
+.skin-switcher-caret {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.skin-switcher-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 65;
+  width: min(365px, 92vw);
+  max-height: min(76vh, 640px);
+  overflow-y: auto;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 22px 54px rgba(0,0,0,.55);
+  backdrop-filter: blur(18px);
+}
+
+.skin-switcher-popover[hidden] {
+  display: none !important;
+}
+
+.skin-switcher-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 2px 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.skin-switcher-head strong {
+  font-size: 12px;
+  color: var(--text);
+}
+
+.skin-switcher-head span {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.skin-switcher-list {
+  display: grid;
+  gap: 7px;
+}
+
+.skin-option-btn {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel2);
+  color: var(--text);
+  transition: border-color .15s ease, background .15s ease, transform .15s ease;
+}
+
+.skin-option-btn:hover {
+  border-color: var(--accent2);
+  transform: translateY(-1px);
+}
+
+.skin-option-btn.is-active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--panel2));
+}
+
+.skin-mini-wireframe {
+  width: 44px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid rgba(255,255,255,.16);
+  background: var(--bg);
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.skin-mini-wireframe::before,
+.skin-mini-wireframe::after {
+  content: '';
+  position: absolute;
+}
+
+.skin-mini-wireframe[data-wire="classic"]::before {
+  inset: 0 0 auto;
+  height: 6px;
+  background: var(--accent);
+  opacity: .85;
+}
+.skin-mini-wireframe[data-wire="classic"]::after {
+  inset: 9px 4px 4px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(255,255,255,.22), rgba(255,255,255,.06));
+}
+
+.skin-mini-wireframe[data-wire="arctic-poster-wall"]::before {
+  inset: 3px 6px auto;
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255,255,255,.45);
+}
+.skin-mini-wireframe[data-wire="arctic-poster-wall"]::after {
+  inset: 10px 4px 4px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.22) 0 8px, transparent 8px 11px);
+  border-radius: 2px;
+}
+
+.skin-mini-wireframe[data-wire="elegant-hub"]::before {
+  inset: 4px 4px 13px;
+  border-radius: 4px;
+  background: linear-gradient(120deg, var(--accent), rgba(255,255,255,.18));
+}
+.skin-mini-wireframe[data-wire="elegant-hub"]::after {
+  inset: 19px 4px 4px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.26) 0 11px, transparent 11px 14px);
+}
+
+.skin-mini-wireframe[data-wire="estuary-center"]::before {
+  inset: 0 auto 0 0;
+  width: 12px;
+  background: color-mix(in srgb, var(--accent) 75%, #0ea5e9);
+}
+.skin-mini-wireframe[data-wire="estuary-center"]::after {
+  inset: 4px 4px 4px 15px;
+  border-radius: 3px;
+  background: rgba(255,255,255,.16);
+}
+
+.skin-mini-wireframe[data-wire="confluence-classic"]::before {
+  inset: 5px 0 auto;
+  height: 6px;
+  background: linear-gradient(90deg, #3b82f6, #1e293b);
+}
+.skin-mini-wireframe[data-wire="confluence-classic"]::after {
+  inset: 14px 4px 4px;
+  border: 1px solid rgba(255,255,255,.26);
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255,255,255,.18) 38%, rgba(255,255,255,.06) 38%);
+}
+
+.skin-mini-wireframe[data-wire="aeon-showcase"]::before {
+  inset: 3px 4px 10px;
+  border-radius: 3px;
+  background: linear-gradient(135deg, rgba(212,155,53,.42), rgba(255,255,255,.08));
+}
+.skin-mini-wireframe[data-wire="aeon-showcase"]::after {
+  inset: auto 7px 3px;
+  height: 5px;
+  border-radius: 99px;
+  background: #f3c669;
+}
+
+.skin-mini-wireframe[data-wire="catppuccin-bento"]::before {
+  inset: 4px 22px 4px 4px;
+  border-radius: 4px;
+  background: rgba(203,166,247,.38);
+}
+.skin-mini-wireframe[data-wire="catppuccin-bento"]::after {
+  inset: 4px 4px 4px 24px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(245,194,231,.35) 45%, rgba(137,180,250,.3) 45%);
+}
+
+.skin-mini-wireframe[data-wire="glassfin-prism"]::before {
+  inset: 3px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, rgba(56,189,248,.34), rgba(168,85,247,.26));
+}
+.skin-mini-wireframe[data-wire="glassfin-prism"]::after {
+  inset: 15px 6px 5px;
+  border-radius: 99px;
+  border: 1px solid rgba(255,255,255,.36);
+  background: rgba(255,255,255,.2);
+}
+
+.skin-option-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.skin-option-copy strong {
+  font-size: 11px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.skin-option-copy small {
+  font-size: 9px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.skin-option-badge {
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--accent2);
+  padding: 3px 6px;
+  border-radius: 99px;
+  border: 1px solid color-mix(in srgb, var(--accent2) 45%, transparent);
+}
+
+.skin-switcher-footer {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.skin-pair-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.skin-pair-toggle input {
+  accent-color: var(--accent);
+}
+
+/* Settings page Skin Preset Grid */
+.skin-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin: 12px 0 14px;
+}
+
+.skin-settings-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel2);
+  color: var(--text);
+  transition: border-color .16s ease, transform .16s ease, background .16s ease;
+}
+
+.skin-settings-card:hover {
+  border-color: var(--accent2);
+  transform: translateY(-2px);
+}
+
+.skin-settings-card.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel2));
+}
+
+.skin-settings-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.skin-settings-card strong {
+  font-size: 12px;
+}
+
+.skin-settings-card p {
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.skin-settings-card small {
+  font-size: 9px;
+  color: var(--accent2);
+  font-weight: 700;
+}
+
+@media (max-width: 650px) {
+  .skin-switcher-label {
+    display: none;
+  }
+  .skin-switcher-btn {
+    padding: 0 9px;
+    height: 36px;
+  }
+  .skin-switcher-popover {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    top: 66px;
+    width: auto;
+  }
+}
+
+/* ==========================================================================
+   Shared Layout & Header Adjustments for Skin Switcher + Native Transparency
+   ========================================================================== */
+.topbar {
+  z-index: 45;
+  overflow: visible;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.topbar .m08-nav {
+  overflow: visible;
+}
+
+.m08-more-panel {
+  z-index: 75;
+}
+
+.skin-switcher-popover {
+  z-index: 80;
+}
+
+.topbar .header-actions {
+  max-width: min(46vw, 540px);
+}
+
+@media (max-width: 1180px) {
+  .topbar .header-actions {
+    max-width: min(44vw, 430px);
+  }
+}
+
+@media (max-width: 850px) {
+  .topbar .header-actions {
+    max-width: none;
+  }
+}
+
+html.pmc-embedded-libmpv:has(#playerOverlay[hidden]):has(#shortsView[hidden]) body {
+  background: var(--bg) !important;
+}
+
+/* ==========================================================================
+   SKIN 2: Arctic Poster Wall
+   Inspired by Kodi Arctic Zephyr / Fuse & Jellyfin Ultrachromic / Monochromic
+   ========================================================================== */
+:root[data-scenehub-skin="arctic-poster-wall"] {
+  --radius: 14px;
+  --max: 1760px;
+}
+
+:root[data-scenehub-skin="arctic-poster-wall"]:not(.pmc-embedded-libmpv) body,
+html.pmc-embedded-libmpv[data-scenehub-skin="arctic-poster-wall"]:has(#playerOverlay[hidden]):has(#shortsView[hidden]) body {
+  background:
+    radial-gradient(ellipse at 18% -10%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 44%),
+    radial-gradient(ellipse at 85% 0%, rgba(255,255,255,.045), transparent 40%),
+    var(--bg) !important;
+}
+
+:root[data-scenehub-skin="arctic-poster-wall"] .topbar {
+  top: 10px;
+  height: 60px;
+  margin: 10px clamp(12px, 3vw, 40px) 0;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,.12);
+  box-shadow: 0 14px 40px rgba(0,0,0,.38);
+}
+
+:root[data-scenehub-skin="arctic-poster-wall"] .topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--panel) 74%, transparent);
+  backdrop-filter: blur(22px) saturate(1.25);
+  -webkit-backdrop-filter: blur(22px) saturate(1.25);
+  pointer-events: none;
+}
+
+:root[data-scenehub-skin="arctic-poster-wall"] .nav-link.active:after {
+  bottom: 8px;
+  height: 3px;
+  border-radius: 99px;
+}
+
+:root[data-scenehub-skin="arctic-poster-wall"] .search-box,
+:root[data-scenehub-skin="arctic-poster-wall"] .icon-btn,
+:root[data-scenehub-skin="arctic-poster-wall"] .account-btn,
+:root[data-scenehub-skin="arctic-poster-wall"] .skin-switcher-btn {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel2) 82%, transparent);
+}
+
+:root[data-scenehub-skin="arctic-poster-wall"] #homeView .hero {
+  min-height: clamp(240px, 31vw, 370px);
+  margin: 18px clamp(12px, 3vw, 40px) 0;
+  border-radius: 22px;
+  border: 1px solid rgba(255,255,255,.1);
+  box-shadow: 0 24px 70px rgba(0,0,0,.46);
+}
+
+:root[data-scenehub-skin="arctic-poster-wall"] #homeView .hero:before {
+  background:
+    linear-gradient(15deg, rgba(8,9,13,.95) 0%, rgba(8,9,13,.68) 46%, rgba(8,9,13,.15) 100%),
+    linear-gradient(90deg, rgba(8,9,13,.92) 0%, rgba(8,9,13,.45) 55%, transparent 100%);
+}
+
+:root[data-scenehub-skin="arctic-poster-wall"] #homeView .hero-copy {
+  padding: 28px clamp(20px, 3.6vw, 48px);
+}
+
+:root[data-scenehub-skin="arctic-poster-wall"] #homeView .hero h1 {
+  letter-spacing: -0.04em;
+  font-weight: 800;
+}
+
+:root[data-scenehub-skin="arctic-poster-wall"] .status-strip {
+  margin: 10px clamp(12px, 3vw, 40px) 0;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 62%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+:root[data-scenehub-skin="arctic-poster-wall"] .movie-grid {
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 18px 14px;
+}
+
+@media (min-width: 1500px) {
+  :root[data-scenehub-skin="arctic-poster-wall"] .movie-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
+:root[data-scenehub-skin="arctic-poster-wall"] .poster-frame {
+  border-radius: 12px;
+  border-color: rgba(255,255,255,.12);
+  box-shadow: 0 12px 30px rgba(0,0,0,.38);
+}
+
+:root[data-scenehub-skin="arctic-poster-wall"] .movie-card:hover {
+  transform: translateY(-6px) scale(1.015);
+}
+
+:root[data-scenehub-skin="arctic-poster-wall"] .movie-card:hover .poster-frame {
+  border-color: var(--accent2);
+  box-shadow: 0 16px 38px rgba(0,0,0,.55), 0 0 0 1px color-mix(in srgb, var(--accent2) 55%, transparent);
+}
+
+:root[data-scenehub-skin="arctic-poster-wall"] .card-bottom {
+  padding-top: 8px;
+}
+
+:root[data-scenehub-skin="arctic-poster-wall"] .card-title {
+  font-size: 11px;
+  letter-spacing: .01em;
+}
+
+:root[data-scenehub-skin="arctic-poster-wall"] .metadata-panel,
+:root[data-scenehub-skin="arctic-poster-wall"] .detail-modal,
+:root[data-scenehub-skin="arctic-poster-wall"] .stats-modal,
+:root[data-scenehub-skin="arctic-poster-wall"] .account-modal,
+:root[data-scenehub-skin="arctic-poster-wall"] .actor-modal,
+:root[data-scenehub-skin="arctic-poster-wall"] .custom-library-detail,
+:root[data-scenehub-skin="arctic-poster-wall"] .actors-filter-panel,
+:root[data-scenehub-skin="arctic-poster-wall"] .shorts-feed-aside {
+  background: color-mix(in srgb, var(--panel) 84%, transparent);
+  backdrop-filter: blur(20px);
+  border-color: rgba(255,255,255,.12);
+  border-radius: 16px;
+}
+
+:root[data-scenehub-skin="arctic-poster-wall"] .m08-show-card,
+:root[data-scenehub-skin="arctic-poster-wall"] .m08-resume-card,
+:root[data-scenehub-skin="arctic-poster-wall"] .custom-library-tile,
+:root[data-scenehub-skin="arctic-poster-wall"] .random-scene-card,
+:root[data-scenehub-skin="arctic-poster-wall"] .scene-item,
+:root[data-scenehub-skin="arctic-poster-wall"] .scene-search-card {
+  background: color-mix(in srgb, var(--panel) 82%, transparent);
+  backdrop-filter: blur(12px);
+  border-color: rgba(255,255,255,.1);
+}
+
+@media (max-width: 850px) {
+  :root[data-scenehub-skin="arctic-poster-wall"] .topbar {
+    top: 0;
+    margin: 0;
+    border-radius: 0 0 16px 16px;
+    height: auto;
+  }
+}
+
+/* ==========================================================================
+   SKIN 3: Minimal Horizontal Hub
+   Inspired by Awesome Jellyfin (ElegantFin / Jellyfish) & Kodi FTV
+   ========================================================================== */
+:root[data-scenehub-skin="elegant-hub"] {
+  --radius: 16px;
+  --max: 1680px;
+}
+
+:root[data-scenehub-skin="elegant-hub"]:not(.pmc-embedded-libmpv) body,
+html.pmc-embedded-libmpv[data-scenehub-skin="elegant-hub"]:has(#playerOverlay[hidden]):has(#shortsView[hidden]) body {
+  background:
+    radial-gradient(circle at 85% -5%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 36%),
+    radial-gradient(circle at 12% 18%, color-mix(in srgb, var(--accent2) 9%, transparent), transparent 34%),
+    var(--bg) !important;
+}
+
+:root[data-scenehub-skin="elegant-hub"] .topbar {
+  height: 70px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(18px);
+}
+
+:root[data-scenehub-skin="elegant-hub"] .topbar .m08-nav {
+  gap: 6px;
+}
+
+:root[data-scenehub-skin="elegant-hub"] .topbar .m08-nav > .nav-link,
+:root[data-scenehub-skin="elegant-hub"] .m08-more summary {
+  height: 36px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  transition: background .16s ease, color .16s ease;
+}
+
+:root[data-scenehub-skin="elegant-hub"] .topbar .m08-nav > .nav-link:hover,
+:root[data-scenehub-skin="elegant-hub"] .m08-more[open] summary {
+  background: var(--panel);
+}
+
+:root[data-scenehub-skin="elegant-hub"] .topbar .m08-nav > .nav-link.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+:root[data-scenehub-skin="elegant-hub"] .topbar .m08-nav > .nav-link.active::after {
+  display: none;
+}
+
+:root[data-scenehub-skin="elegant-hub"] #homeView .hero {
+  min-height: clamp(270px, 36vw, 430px);
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  box-shadow: 0 22px 60px rgba(0,0,0,.35);
+}
+
+:root[data-scenehub-skin="elegant-hub"] #homeView .hero-buttons .primary-btn,
+:root[data-scenehub-skin="elegant-hub"] #homeView .hero-buttons .secondary-btn,
+:root[data-scenehub-skin="elegant-hub"] .m08-home-links .secondary-btn {
+  border-radius: 999px;
+  padding-inline: 20px;
+}
+
+:root[data-scenehub-skin="elegant-hub"] .m08-home-links {
+  gap: 10px;
+}
+
+:root[data-scenehub-skin="elegant-hub"] .m08-home-links .secondary-btn {
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+:root[data-scenehub-skin="elegant-hub"] .m08-home-links .secondary-btn:hover {
+  border-color: var(--accent2);
+  background: var(--panel2);
+}
+
+/* Horizontal hub shelves for Home & Carousels */
+:root[data-scenehub-skin="elegant-hub"] #homeView[data-browse="home"] .m08-compact-grid {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 2px 2px 12px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+
+:root[data-scenehub-skin="elegant-hub"] #homeView[data-browse="home"] .m08-compact-grid > * {
+  flex: 0 0 280px;
+  scroll-snap-align: start;
+}
+
+:root[data-scenehub-skin="elegant-hub"] .movie-row {
+  gap: 16px;
+  scroll-snap-type: x proximity;
+  padding-bottom: 12px;
+}
+
+:root[data-scenehub-skin="elegant-hub"] .movie-row .movie-card {
+  flex: 0 0 198px;
+  scroll-snap-align: start;
+}
+
+:root[data-scenehub-skin="elegant-hub"] .movie-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 8px;
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+:root[data-scenehub-skin="elegant-hub"] .movie-card:hover {
+  border-color: var(--accent2);
+  box-shadow: 0 12px 30px rgba(0,0,0,.32);
+}
+
+:root[data-scenehub-skin="elegant-hub"] .poster-frame {
+  border-radius: 10px;
+}
+
+:root[data-scenehub-skin="elegant-hub"] .card-bottom {
+  padding: 10px 4px 2px;
+}
+
+:root[data-scenehub-skin="elegant-hub"] .section-heading h2 {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+:root[data-scenehub-skin="elegant-hub"] .metadata-panel,
+:root[data-scenehub-skin="elegant-hub"] .detail-modal,
+:root[data-scenehub-skin="elegant-hub"] .stats-modal,
+:root[data-scenehub-skin="elegant-hub"] .account-modal,
+:root[data-scenehub-skin="elegant-hub"] .actor-modal,
+:root[data-scenehub-skin="elegant-hub"] .collection-browser-tools {
+  border-radius: 18px;
+}
+
+@media (max-width: 850px) {
+  :root[data-scenehub-skin="elegant-hub"] .topbar {
+    height: auto;
+  }
+  :root[data-scenehub-skin="elegant-hub"] #homeView[data-browse="home"] .m08-compact-grid > * {
+    flex-basis: 235px;
+  }
+}
+
+/* ==========================================================================
+   SKIN 4: Estuary Media Center
+   Inspired by Kodi 21 Omega default Estuary (10-foot Sidebar Rail & Grid)
+   ========================================================================== */
+:root[data-scenehub-skin="estuary-center"] {
+  --radius: 8px;
+  --estuary-rail-w: 228px;
+}
+
+@media (min-width: 961px) {
+  :root[data-scenehub-skin="estuary-center"] body {
+    padding-left: var(--estuary-rail-w);
+  }
+
+  :root[data-scenehub-skin="estuary-center"] body.pmc-native-player-open {
+    padding-left: 0;
+  }
+
+  :root[data-scenehub-skin="estuary-center"] .topbar {
+    height: 62px;
+    padding: 0 26px;
+    background: color-mix(in srgb, var(--panel) 96%, var(--bg));
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    filter: none !important;
+    transform: none !important;
+  }
+
+  :root[data-scenehub-skin="estuary-center"] .topbar .brand {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: var(--estuary-rail-w);
+    height: 62px;
+    padding: 0 18px;
+    z-index: 47;
+    background: color-mix(in srgb, var(--panel) 98%, #000);
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  :root[data-scenehub-skin="estuary-center"] .topbar .m08-nav {
+    position: fixed;
+    top: 62px;
+    left: 0;
+    bottom: 0;
+    width: var(--estuary-rail-w);
+    height: auto;
+    z-index: 46;
+    padding: 14px 10px 24px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 4px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: color-mix(in srgb, var(--panel) 96%, #000);
+    border-right: 1px solid var(--line);
+  }
+
+  :root[data-scenehub-skin="estuary-center"] .topbar .m08-nav > .nav-link {
+    height: 40px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  :root[data-scenehub-skin="estuary-center"] .topbar .m08-nav > .nav-link:hover {
+    background: var(--panel2);
+  }
+
+  :root[data-scenehub-skin="estuary-center"] .topbar .m08-nav > .nav-link.active {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 32%, transparent);
+  }
+
+  :root[data-scenehub-skin="estuary-center"] .topbar .m08-nav > .nav-link.active::after {
+    display: none;
+  }
+
+  /* Keep .m08-more-panel directly reachable inside the Estuary sidebar */
+  :root[data-scenehub-skin="estuary-center"] .m08-more {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+
+  :root[data-scenehub-skin="estuary-center"] .m08-more summary {
+    padding: 8px 14px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--subtle);
+  }
+
+  :root[data-scenehub-skin="estuary-center"] .m08-more[open] > .m08-more-panel {
+    display: grid !important;
+    gap: 3px;
+    position: static;
+    min-width: 0;
+    max-height: none;
+    overflow: visible;
+    padding: 4px 0 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  :root[data-scenehub-skin="estuary-center"] .m08-more-panel .nav-link {
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 7px;
+    font-size: 12px;
+  }
+
+  :root[data-scenehub-skin="estuary-center"] .m08-more-panel .nav-link.active {
+    background: color-mix(in srgb, var(--accent) 22%, var(--panel2));
+    color: var(--text);
+    border-left: 3px solid var(--accent);
+  }
+
+  :root[data-scenehub-skin="estuary-center"] .topbar .header-actions {
+    margin-left: auto;
+    max-width: none;
+  }
+
+  :root[data-scenehub-skin="estuary-center"] #bulkAddToolbar {
+    top: 62px;
+  }
+}
+
+:root[data-scenehub-skin="estuary-center"] #homeView .hero {
+  min-height: clamp(230px, 30vw, 350px);
+  border-radius: 10px;
+  border-left: 4px solid var(--accent);
+}
+
+:root[data-scenehub-skin="estuary-center"] .section-heading {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+:root[data-scenehub-skin="estuary-center"] .section-heading h2 {
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  font-size: 15px;
+  color: var(--accent2);
+}
+
+:root[data-scenehub-skin="estuary-center"] .movie-card:focus-visible,
+:root[data-scenehub-skin="estuary-center"] .m08-show-card:focus-visible,
+:root[data-scenehub-skin="estuary-center"] .m08-resume-card:focus-visible,
+:root[data-scenehub-skin="estuary-center"] .nav-link:focus-visible {
+  outline: 3px solid var(--accent2);
+  outline-offset: 2px;
+}
+
+:root[data-scenehub-skin="estuary-center"] .poster-frame {
+  border-radius: 6px;
+}
+
+:root[data-scenehub-skin="estuary-center"] .detail-content {
+  display: flow-root;
+}
+
+:root[data-scenehub-skin="estuary-center"] .m08-movie-detail-poster {
+  float: left;
+  width: clamp(110px, 16vw, 185px);
+  margin: 0 24px 16px 0;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+
+/* ==========================================================================
+   SKIN 5: Confluence Classic
+   Inspired by Kodi Confluence / Metropolis (Classic Framed Media Center)
+   ========================================================================== */
+:root[data-scenehub-skin="confluence-classic"] {
+  --radius: 5px;
+  --max: 1560px;
+}
+
+:root[data-scenehub-skin="confluence-classic"] .topbar {
+  height: 64px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--panel2) 96%, #000), color-mix(in srgb, var(--panel) 96%, #000));
+  border-bottom: 2px solid var(--accent);
+  box-shadow: 0 6px 24px rgba(0,0,0,.45);
+}
+
+:root[data-scenehub-skin="confluence-classic"] .topbar .m08-nav {
+  gap: 2px;
+}
+
+:root[data-scenehub-skin="confluence-classic"] .topbar .m08-nav > .nav-link,
+:root[data-scenehub-skin="confluence-classic"] .m08-more summary {
+  height: 38px;
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  font-size: 11px;
+}
+
+:root[data-scenehub-skin="confluence-classic"] .topbar .m08-nav > .nav-link.active {
+  background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 72%, #000));
+  border-color: color-mix(in srgb, var(--accent2) 60%, #fff);
+  color: #fff;
+}
+
+:root[data-scenehub-skin="confluence-classic"] .topbar .m08-nav > .nav-link.active::after {
+  display: none;
+}
+
+:root[data-scenehub-skin="confluence-classic"] #homeView .hero {
+  min-height: 220px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 12px 32px rgba(0,0,0,.4);
+}
+
+:root[data-scenehub-skin="confluence-classic"] .status-strip {
+  background: linear-gradient(180deg, var(--panel2), var(--panel));
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+}
+
+:root[data-scenehub-skin="confluence-classic"] .movie-grid {
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 14px;
+}
+
+:root[data-scenehub-skin="confluence-classic"] .movie-card {
+  background: linear-gradient(180deg, var(--panel2), var(--panel));
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 7px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+}
+
+:root[data-scenehub-skin="confluence-classic"] .movie-card:hover {
+  border-color: var(--accent2);
+}
+
+:root[data-scenehub-skin="confluence-classic"] .poster-frame {
+  border-radius: 4px;
+}
+
+:root[data-scenehub-skin="confluence-classic"] .card-bottom {
+  padding: 8px 2px 2px;
+  border-top: 1px solid var(--line);
+  margin-top: 7px;
+}
+
+:root[data-scenehub-skin="confluence-classic"] .metadata-panel,
+:root[data-scenehub-skin="confluence-classic"] .detail-modal,
+:root[data-scenehub-skin="confluence-classic"] .stats-modal,
+:root[data-scenehub-skin="confluence-classic"] .stats-panel,
+:root[data-scenehub-skin="confluence-classic"] .stat-card,
+:root[data-scenehub-skin="confluence-classic"] .m08-show-card,
+:root[data-scenehub-skin="confluence-classic"] .m08-resume-card,
+:root[data-scenehub-skin="confluence-classic"] .custom-library-tile,
+:root[data-scenehub-skin="confluence-classic"] .scene-item,
+:root[data-scenehub-skin="confluence-classic"] .scene-search-card {
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+}
+
+:root[data-scenehub-skin="confluence-classic"] .primary-btn,
+:root[data-scenehub-skin="confluence-classic"] .secondary-btn,
+:root[data-scenehub-skin="confluence-classic"] .scan-btn,
+:root[data-scenehub-skin="confluence-classic"] .icon-btn,
+:root[data-scenehub-skin="confluence-classic"] .account-btn,
+:root[data-scenehub-skin="confluence-classic"] .skin-switcher-btn,
+:root[data-scenehub-skin="confluence-classic"] .search-box {
+  border-radius: 5px;
+}
+
+:root[data-scenehub-skin="confluence-classic"] .section-heading {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 5px;
+  background: var(--panel);
+}
+
+:root[data-scenehub-skin="confluence-classic"] .detail-content {
+  display: flow-root;
+}
+
+:root[data-scenehub-skin="confluence-classic"] .m08-movie-detail-poster {
+  float: left;
+  width: clamp(100px, 14vw, 160px);
+  margin: 0 20px 14px 0;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+}
+
+/* ==========================================================================
+   Cross-View Adaptations (Search, Continue Watching, Shorts, Settings, Player)
+   ========================================================================== */
+:root[data-scenehub-skin="arctic-poster-wall"] .collection-browser-tools,
+:root[data-scenehub-skin="arctic-poster-wall"] .continue-layout-toolbar,
+:root[data-scenehub-skin="arctic-poster-wall"] .create-custom-library-form,
+:root[data-scenehub-skin="arctic-poster-wall"] .folder-library-import,
+:root[data-scenehub-skin="arctic-poster-wall"] .bulk-add-toolbar {
+  background: color-mix(in srgb, var(--panel) 78%, transparent);
+  backdrop-filter: blur(16px);
+  border-color: rgba(255,255,255,.1);
+  border-radius: 14px;
+}
+
+:root[data-scenehub-skin="arctic-poster-wall"] .scene-drawer,
+:root[data-scenehub-skin="arctic-poster-wall"] .player-tools-panel {
+  background: rgba(10,12,18,.84);
+  border-color: rgba(255,255,255,.14);
+  backdrop-filter: blur(26px);
+}
+
+:root[data-scenehub-skin="elegant-hub"] .collection-browser-tools,
+:root[data-scenehub-skin="elegant-hub"] .continue-layout-toolbar,
+:root[data-scenehub-skin="elegant-hub"] .create-custom-library-form,
+:root[data-scenehub-skin="elegant-hub"] .folder-library-import,
+:root[data-scenehub-skin="elegant-hub"] .bulk-add-toolbar,
+:root[data-scenehub-skin="elegant-hub"] .actors-filter-panel,
+:root[data-scenehub-skin="elegant-hub"] .shorts-feed-aside {
+  border-radius: 16px;
+}
+
+:root[data-scenehub-skin="elegant-hub"] .m08-show-card,
+:root[data-scenehub-skin="elegant-hub"] .m08-resume-card,
+:root[data-scenehub-skin="elegant-hub"] .random-scene-card,
+:root[data-scenehub-skin="elegant-hub"] .favourite-short-clip-card,
+:root[data-scenehub-skin="elegant-hub"] .custom-library-tile,
+:root[data-scenehub-skin="elegant-hub"] .scene-search-card {
+  border-radius: 14px;
+}
+
+:root[data-scenehub-skin="estuary-center"] .metadata-view,
+:root[data-scenehub-skin="estuary-center"] .search-results-view,
+:root[data-scenehub-skin="estuary-center"] .shorts-view,
+:root[data-scenehub-skin="estuary-center"] main {
+  max-width: 1580px;
+}
+
+:root[data-scenehub-skin="estuary-center"] .metadata-page-heading h1,
+:root[data-scenehub-skin="estuary-center"] .shorts-page-heading h1 {
+  letter-spacing: -0.02em;
+}
+
+:root[data-scenehub-skin="confluence-classic"] .metadata-page-heading {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+:root[data-scenehub-skin="confluence-classic"] .m08-episodes li,
+:root[data-scenehub-skin="confluence-classic"] .scene-item,
+:root[data-scenehub-skin="confluence-classic"] .custom-scene-card,
+:root[data-scenehub-skin="confluence-classic"] .scene-search-card {
+  border-radius: 5px;
+}
+
+/* Preserve full-bleed dark backdrop on Auth Overlay across all skins */
+:root[data-scenehub-skin="estuary-center"] .auth-screen {
+  left: 0;
+}
+
+/* ==========================================================================
+   SKIN 6: Aeon Nox Showcase
+   Inspired by Kodi Omega Aeon Nox: SiLVO & Transparency!
+   (Bottom cinema dock navigation, full-bleed fanart hero & gold-rim cards)
+   ========================================================================== */
+:root[data-scenehub-skin="aeon-showcase"] {
+  --radius: 10px;
+  --max: 1680px;
+}
+
+:root[data-scenehub-skin="aeon-showcase"]:not(.pmc-embedded-libmpv) body,
+html.pmc-embedded-libmpv[data-scenehub-skin="aeon-showcase"]:has(#playerOverlay[hidden]):has(#shortsView[hidden]) body {
+  background:
+    radial-gradient(ellipse at 50% -10%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 48%),
+    var(--bg) !important;
+}
+
+@media (min-width: 961px) {
+  :root[data-scenehub-skin="aeon-showcase"] body {
+    padding-bottom: 86px;
+  }
+
+  :root[data-scenehub-skin="aeon-showcase"] body.pmc-native-player-open {
+    padding-bottom: 0;
+  }
+
+  :root[data-scenehub-skin="aeon-showcase"] .topbar {
+    height: 58px;
+    background: transparent;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    filter: none !important;
+    transform: none !important;
+  }
+
+  :root[data-scenehub-skin="aeon-showcase"] .topbar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--bg) 72%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    pointer-events: none;
+  }
+
+  :root[data-scenehub-skin="aeon-showcase"] .topbar .m08-nav {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    z-index: 50;
+    height: 52px;
+    padding: 0 12px;
+    gap: 4px;
+    overflow: visible !important;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--panel) 88%, #000);
+    border: 1px solid color-mix(in srgb, var(--accent2) 32%, rgba(255,255,255,.16));
+    box-shadow: 0 18px 46px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.12);
+    backdrop-filter: blur(22px) saturate(1.2);
+  }
+
+  :root[data-scenehub-skin="aeon-showcase"] .topbar .m08-nav > .nav-link,
+  :root[data-scenehub-skin="aeon-showcase"] .m08-more summary {
+    height: 36px;
+    padding: 0 15px;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  :root[data-scenehub-skin="aeon-showcase"] .topbar .m08-nav > .nav-link.active {
+    background: linear-gradient(180deg, var(--accent2), var(--accent));
+    color: #111;
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+
+  :root[data-scenehub-skin="aeon-showcase"] .topbar .m08-nav > .nav-link.active::after {
+    display: none;
+  }
+
+  :root[data-scenehub-skin="aeon-showcase"] .m08-more-panel {
+    inset: auto auto calc(100% + 12px) 0 !important;
+    min-width: 215px;
+    border-radius: 14px;
+    box-shadow: 0 -14px 36px rgba(0,0,0,.55);
+  }
+}
+
+:root[data-scenehub-skin="aeon-showcase"] #homeView .hero {
+  min-height: clamp(290px, 40vw, 480px);
+  margin: 14px clamp(12px, 3vw, 44px) 0;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--accent2) 28%, rgba(255,255,255,.12));
+  box-shadow: 0 28px 80px rgba(0,0,0,.58);
+}
+
+:root[data-scenehub-skin="aeon-showcase"] #homeView .hero:before {
+  background:
+    linear-gradient(0deg, rgba(10,9,12,.96) 0%, rgba(10,9,12,.52) 45%, rgba(10,9,12,.14) 100%),
+    linear-gradient(90deg, rgba(10,9,12,.94) 0%, rgba(10,9,12,.5) 48%, transparent 100%);
+}
+
+:root[data-scenehub-skin="aeon-showcase"] #homeView .hero h1 {
+  letter-spacing: -.03em;
+  text-shadow: 0 6px 28px rgba(0,0,0,.65);
+}
+
+:root[data-scenehub-skin="aeon-showcase"] .movie-card {
+  transition: transform .22s ease;
+}
+
+:root[data-scenehub-skin="aeon-showcase"] .poster-frame {
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--accent2) 22%, rgba(255,255,255,.12));
+  box-shadow: 0 14px 32px rgba(0,0,0,.5);
+}
+
+:root[data-scenehub-skin="aeon-showcase"] .movie-card:hover {
+  transform: translateY(-7px) scale(1.025);
+}
+
+:root[data-scenehub-skin="aeon-showcase"] .movie-card:hover .poster-frame {
+  border-color: var(--accent2);
+  box-shadow: 0 20px 44px rgba(0,0,0,.65), 0 0 0 1px var(--accent2);
+}
+
+:root[data-scenehub-skin="aeon-showcase"] .section-heading h2 {
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  font-size: 13px;
+  color: var(--accent2);
+}
+
+:root[data-scenehub-skin="aeon-showcase"] .detail-modal,
+:root[data-scenehub-skin="aeon-showcase"] .metadata-panel,
+:root[data-scenehub-skin="aeon-showcase"] .stats-modal {
+  border-color: color-mix(in srgb, var(--accent2) 25%, var(--line));
+}
+
+/* ==========================================================================
+   SKIN 7: Catppuccin Mocha Bento
+   Inspired by Awesome Jellyfin Catppuccin & Evergarden
+   (Warm matte pastel surfaces + side-by-side Bento shelves on Home)
+   ========================================================================== */
+:root[data-scenehub-skin="catppuccin-bento"] {
+  --radius: 16px;
+  --max: 1640px;
+}
+
+:root[data-scenehub-skin="catppuccin-bento"]:not(.pmc-embedded-libmpv) body,
+html.pmc-embedded-libmpv[data-scenehub-skin="catppuccin-bento"]:has(#playerOverlay[hidden]):has(#shortsView[hidden]) body {
+  background:
+    radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 36%),
+    radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--accent2) 10%, transparent), transparent 32%),
+    var(--bg) !important;
+}
+
+:root[data-scenehub-skin="catppuccin-bento"] .topbar {
+  height: 68px;
+  background: color-mix(in srgb, var(--panel) 88%, var(--bg));
+  border-bottom: 1px solid var(--line);
+}
+
+:root[data-scenehub-skin="catppuccin-bento"] .topbar .m08-nav > .nav-link,
+:root[data-scenehub-skin="catppuccin-bento"] .m08-more summary {
+  height: 34px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 10px;
+}
+
+:root[data-scenehub-skin="catppuccin-bento"] .topbar .m08-nav > .nav-link.active {
+  background: color-mix(in srgb, var(--accent) 20%, var(--panel2));
+  color: var(--accent2);
+}
+
+:root[data-scenehub-skin="catppuccin-bento"] .topbar .m08-nav > .nav-link.active::after {
+  display: none;
+}
+
+:root[data-scenehub-skin="catppuccin-bento"] #homeView .hero {
+  min-height: clamp(220px, 28vw, 330px);
+  border-radius: 22px;
+  border: 1px solid var(--line);
+}
+
+/* Bento 2-column split on Home when both Continue Watching and Recent exist */
+@media (min-width: 1080px) {
+  :root[data-scenehub-skin="catppuccin-bento"] #homeView[data-browse="home"] #libraryContent {
+    display: grid;
+    grid-template-columns: minmax(290px, .85fr) minmax(0, 1.45fr);
+    gap: 18px;
+    padding: 18px clamp(24px, 4vw, 64px) 10px;
+    align-items: start;
+  }
+
+  :root[data-scenehub-skin="catppuccin-bento"] #homeView[data-browse="home"] #libraryContent > .library-section {
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--panel) 88%, var(--bg));
+    min-width: 0;
+  }
+
+  :root[data-scenehub-skin="catppuccin-bento"] #homeView[data-browse="home"] #continueSection {
+    margin: 0;
+  }
+
+  :root[data-scenehub-skin="catppuccin-bento"] #homeView[data-browse="home"] #continueSection .m08-compact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  :root[data-scenehub-skin="catppuccin-bento"] #homeView[data-browse="home"] #recentSection:only-child,
+  :root[data-scenehub-skin="catppuccin-bento"] #homeView[data-browse="home"] #continueSection:has(~ #recentSection[hidden]) {
+    grid-column: 1 / -1;
+  }
+}
+
+:root[data-scenehub-skin="catppuccin-bento"] .movie-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 9px;
+}
+
+:root[data-scenehub-skin="catppuccin-bento"] .poster-frame {
+  border-radius: 11px;
+  border-color: rgba(255,255,255,.08);
+}
+
+:root[data-scenehub-skin="catppuccin-bento"] .m08-show-card,
+:root[data-scenehub-skin="catppuccin-bento"] .m08-resume-card,
+:root[data-scenehub-skin="catppuccin-bento"] .custom-library-tile,
+:root[data-scenehub-skin="catppuccin-bento"] .metadata-panel,
+:root[data-scenehub-skin="catppuccin-bento"] .detail-modal,
+:root[data-scenehub-skin="catppuccin-bento"] .stats-modal,
+:root[data-scenehub-skin="catppuccin-bento"] .stat-card,
+:root[data-scenehub-skin="catppuccin-bento"] .stats-panel,
+:root[data-scenehub-skin="catppuccin-bento"] .collection-browser-tools,
+:root[data-scenehub-skin="catppuccin-bento"] .actors-filter-panel {
+  border-radius: 18px;
+}
+
+:root[data-scenehub-skin="catppuccin-bento"] .primary-btn,
+:root[data-scenehub-skin="catppuccin-bento"] .secondary-btn,
+:root[data-scenehub-skin="catppuccin-bento"] .scan-btn {
+  border-radius: 11px;
+}
+
+/* ==========================================================================
+   SKIN 8: GlassFin Liquid Prism
+   Inspired by Awesome Jellyfin GlassFin & JellySkin
+   (Translucent aurora glass surfaces + in-card frosted caption pill overlays)
+   ========================================================================== */
+:root[data-scenehub-skin="glassfin-prism"] {
+  --radius: 18px;
+  --max: 1700px;
+}
+
+:root[data-scenehub-skin="glassfin-prism"]:not(.pmc-embedded-libmpv) body,
+html.pmc-embedded-libmpv[data-scenehub-skin="glassfin-prism"]:has(#playerOverlay[hidden]):has(#shortsView[hidden]) body {
+  background:
+    radial-gradient(ellipse at 15% 0%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 45%),
+    radial-gradient(ellipse at 85% 18%, rgba(139,92,246,.22), transparent 42%),
+    radial-gradient(ellipse at 50% 95%, color-mix(in srgb, var(--accent2) 14%, transparent), transparent 48%),
+    var(--bg) !important;
+}
+
+:root[data-scenehub-skin="glassfin-prism"] .topbar {
+  top: 12px;
+  height: 62px;
+  margin: 12px clamp(14px, 3vw, 44px) 0;
+  padding: 0 18px;
+  border-radius: 20px;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,.18);
+  box-shadow: 0 16px 44px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.2);
+}
+
+:root[data-scenehub-skin="glassfin-prism"] .topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--panel) 54%, transparent);
+  backdrop-filter: blur(26px) saturate(1.45);
+  -webkit-backdrop-filter: blur(26px) saturate(1.45);
+  pointer-events: none;
+}
+
+:root[data-scenehub-skin="glassfin-prism"] .topbar .m08-nav > .nav-link.active {
+  color: var(--accent2);
+}
+
+:root[data-scenehub-skin="glassfin-prism"] .topbar .m08-nav > .nav-link.active::after {
+  height: 3px;
+  bottom: 8px;
+  border-radius: 99px;
+  box-shadow: 0 0 12px var(--accent2);
+}
+
+:root[data-scenehub-skin="glassfin-prism"] .search-box,
+:root[data-scenehub-skin="glassfin-prism"] .icon-btn,
+:root[data-scenehub-skin="glassfin-prism"] .account-btn,
+:root[data-scenehub-skin="glassfin-prism"] .skin-switcher-btn {
+  background: rgba(255,255,255,.07);
+  border-color: rgba(255,255,255,.18);
+  backdrop-filter: blur(14px);
+}
+
+:root[data-scenehub-skin="glassfin-prism"] #homeView .hero {
+  min-height: clamp(250px, 33vw, 390px);
+  margin: 18px clamp(14px, 3vw, 44px) 0;
+  border-radius: 24px;
+  border: 1px solid rgba(255,255,255,.18);
+  box-shadow: 0 24px 70px rgba(0,0,0,.42);
+}
+
+/* Liquid-glass card aesthetic: frosted bottom pill overlay inside poster cards */
+:root[data-scenehub-skin="glassfin-prism"] .movie-card {
+  position: relative;
+}
+
+:root[data-scenehub-skin="glassfin-prism"] .poster-frame {
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,.2);
+  box-shadow: 0 14px 36px rgba(0,0,0,.36);
+}
+
+:root[data-scenehub-skin="glassfin-prism"] .poster-frame::after {
+  inset: 48% 0 0;
+  background: linear-gradient(0deg, rgba(6,12,24,.92), transparent);
+}
+
+:root[data-scenehub-skin="glassfin-prism"] .card-bottom {
+  margin: -34px 8px 0;
+  padding: 7px 10px;
+  position: relative;
+  z-index: 4;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.18);
+  background: color-mix(in srgb, var(--panel) 66%, transparent);
+  backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow: 0 8px 20px rgba(0,0,0,.32);
+}
+
+:root[data-scenehub-skin="glassfin-prism"] .poster-title,
+:root[data-scenehub-skin="glassfin-prism"] .poster-year {
+  opacity: 0;
+}
+
+:root[data-scenehub-skin="glassfin-prism"] .metadata-panel,
+:root[data-scenehub-skin="glassfin-prism"] .detail-modal,
+:root[data-scenehub-skin="glassfin-prism"] .stats-modal,
+:root[data-scenehub-skin="glassfin-prism"] .account-modal,
+:root[data-scenehub-skin="glassfin-prism"] .actor-modal,
+:root[data-scenehub-skin="glassfin-prism"] .m08-show-card,
+:root[data-scenehub-skin="glassfin-prism"] .m08-resume-card,
+:root[data-scenehub-skin="glassfin-prism"] .custom-library-tile,
+:root[data-scenehub-skin="glassfin-prism"] .random-scene-card,
+:root[data-scenehub-skin="glassfin-prism"] .scene-item,
+:root[data-scenehub-skin="glassfin-prism"] .scene-search-card,
+:root[data-scenehub-skin="glassfin-prism"] .collection-browser-tools,
+:root[data-scenehub-skin="glassfin-prism"] .actors-filter-panel,
+:root[data-scenehub-skin="glassfin-prism"] .shorts-feed-aside,
+:root[data-scenehub-skin="glassfin-prism"] .scene-drawer,
+:root[data-scenehub-skin="glassfin-prism"] .player-tools-panel {
+  background: color-mix(in srgb, var(--panel) 64%, transparent);
+  border-color: rgba(255,255,255,.18);
+  backdrop-filter: blur(24px) saturate(1.35);
+  box-shadow: 0 12px 34px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.12);
+}
+
+@media (max-width: 850px) {
+  :root[data-scenehub-skin="glassfin-prism"] .topbar {
+    top: 0;
+    margin: 0;
+    border-radius: 0 0 18px 18px;
+    height: auto;
+  }
+}
+:root[data-scenehub-skin="stream-netflix"] {--screen:#141414;--signal:#e50914;--round:5px;--tile:218px;--space:9px}
+:root[data-scenehub-skin="stream-prime"] {--screen:#06121f;--signal:#40bfff;--round:13px;--tile:268px;--space:16px}
+:root[data-scenehub-skin="stream-apple"] {--screen:#09090b;--signal:#f5f5f7;--round:21px;--tile:310px;--space:22px}
+:root[data-scenehub-skin^="stream-"] {
+ & body:not(.pmc-native-player-open):not(:has(#shortsView:not([hidden]))) {background:var(--screen)}
+ & .topbar {background:color-mix(in srgb,var(--screen) 95%,transparent);border-color:#ffffff17}
+ & .topbar .brand {color:var(--signal);letter-spacing:.04em}
+ & .topbar .brand-mark {background:var(--signal);color:var(--screen);border-radius:var(--round);box-shadow:none}
+ & .nav-link.active {color:white}
+ & #homeView .hero {margin:0;width:100%;max-width:none;border:0;border-radius:0;min-height:clamp(325px,59vh,680px)}
+ & #hero .hero-scrim {background:linear-gradient(0deg,var(--screen),transparent 42%),linear-gradient(90deg,var(--screen),transparent 85%)}
+ & #heroTitle {font-size:clamp(31px,4.4vw,74px);line-height:1.03;letter-spacing:-.045em;overflow-wrap:anywhere}
+ & #hero .hero-buttons button {border-radius:var(--round);padding:12px 24px}
+ & #heroPlayBtn {background:white;color:#141414}
+ & #movieGrid,& #searchGrid {grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--tile)),1fr));gap:var(--space)}
+ & .movie-card,& .custom-library-tile {border-radius:var(--round);border-color:#ffffff1c;background:color-mix(in srgb,var(--screen) 94%,white)}
+ & .movie-card .poster-frame {aspect-ratio:16/9;height:auto}
+ & .movie-card:is(:hover,:focus-visible) {outline:2px solid var(--signal);outline-offset:1px}
+ & #homeView[data-browse="home"] #movieGrid {grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:min(84%,var(--tile));overflow:auto;scroll-snap-type:x proximity;padding:10px 5px}
+ & .movie-card {scroll-snap-align:start}
+}
+:root[data-scenehub-skin="stream-netflix"] .topbar .brand-mark {color:white}
+:root[data-scenehub-skin="stream-prime"] {
+ & .topbar .nav-link.active {background:#fff;color:#071625;border-radius:9px}
+ & #heroPlayBtn {background:var(--signal)}
+ & #hero .hero-copy {border-left:4px solid var(--signal)}
+}
+:root[data-scenehub-skin="stream-apple"] {
+ & .topbar {margin:10px 2%;border-radius:26px;top:8px;box-shadow:0 8px 30px #0005;background:#202024ef}
+ & #hero .hero-scrim {background:linear-gradient(0deg,var(--screen),#0009 49%,transparent)}
+ & #hero .hero-copy {margin:auto auto 0;text-align:center;align-self:end;max-width:min(95%,830px)}
+ & #hero .hero-buttons,& #hero .hero-meta {justify-content:center}
+ & #hero .hero-buttons button {border-radius:999px}
+ & .movie-card .card-bottom {padding:15px}
+}
+.skin-mini-wireframe[data-wire="stream-netflix"]{background:linear-gradient(120deg,#d90818,#191919)}
+.skin-mini-wireframe[data-wire="stream-prime"]{background:linear-gradient(120deg,#138dcc,#06121f)}
+.skin-mini-wireframe[data-wire="stream-apple"]{background:linear-gradient(160deg,#a7adc0,#202024)}
+#skinSwitcherPopover {max-height:75vh;overflow-y:auto}

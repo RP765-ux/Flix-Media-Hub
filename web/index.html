@@ -1,0 +1,1183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101014">
+  <title>SceneHub — Your personal scene library</title>
+  <link rel="stylesheet" href="/static/app.css?v=steady1">
+  <link rel="stylesheet" href="/static/skins.css?v=stream">
+  <link rel="stylesheet" href="/static/workspace-ui.css?v=shorts-auto-next">
+</head>
+<body>
+  <div class="auth-screen" id="authOverlay" hidden>
+    <section class="auth-card" aria-labelledby="authTitle">
+      <div class="brand auth-brand"><span class="brand-mark">S</span><span>SCENE<span class="brand-light">HUB</span></span></div>
+      <div class="detail-kicker" id="authKicker">PRIVATE MEDIA SERVER</div>
+      <h1 id="authTitle">Sign in to SceneHub</h1>
+      <p id="authInfo">Your library is private. Sign in to continue.</p>
+      <form id="authForm">
+        <label>Username<input id="authUsername" name="username" autocomplete="username" required minlength="3" maxlength="32"></label>
+        <label>Password<input id="authPassword" name="password" type="password" autocomplete="current-password" required minlength="12" maxlength="256"></label>
+        <label id="setupTokenLabel" hidden>One-time administrator setup token<input id="setupToken" name="setup_token" type="password" autocomplete="off"></label>
+        <button class="primary-btn" id="authSubmit" type="submit">Sign in</button>
+        <p class="auth-error" id="authError" role="alert"></p>
+      </form>
+      <p class="auth-footnote">Passwords are stored as salted scrypt hashes. Sessions use HttpOnly cookies.</p>
+    </section>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="SceneHub home"><span class="brand-mark">S</span><span>SCENE<span class="brand-light">HUB</span></span></a>
+    <nav class="main-nav m08-nav" aria-label="Main navigation">
+      <button class="nav-link active" data-nav="home" aria-current="page">Home</button>
+      <button class="nav-link" data-nav="movies">Movies</button>
+      <button class="nav-link" data-nav="television">TV Shows</button>
+      <button class="nav-link" data-nav="library">Collections</button>
+      <details class="m08-more">
+        <summary>More</summary>
+        <div class="m08-more-panel">
+          <button class="nav-link" data-nav="health">Catalog health</button>
+          <button class="nav-link" data-nav="continue-watching" id="continueWatchingNav">Continue watching</button>
+          <button class="nav-link" data-nav="favourites" id="favouritesNav">Favourites</button>
+      <button class="nav-link shorts-nav-link" data-nav="shorts" id="shortsNav">▶ Shorts</button>
+      <button class="nav-link" data-nav="actors" id="actorsNav">Actors</button>
+      <button class="nav-link" data-nav="actor-image-library" id="actorImageLibraryNav">Actor Image Library</button>
+      <button class="nav-link" data-nav="movie-image-library">Movie Image Library</button>
+      <button class="nav-link" data-nav="appearance" id="appearanceNav" hidden aria-hidden="true" tabindex="-1">Appearance</button>
+      <button class="nav-link" data-nav="metadata" id="metadataNav" hidden>Metadata scraper</button>
+      <button class="nav-link" id="statsNav">Statistics</button>
+      <button class="nav-link" data-nav="plugins" id="pluginsNav">Plugins</button>
+      <button class="nav-link" data-nav="enhancement">Enhancement</button>
+      <button class="nav-link" data-nav="preview-settings" id="previewSettingsNav">Settings</button>
+        </div>
+      </details>
+    </nav>
+    <div class="header-actions">
+      <label class="search-box"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" aria-label="Search SceneHub" placeholder="Search movies, TV, positions…" title="Enter positions, mapped, unmapped, a position name or #ID" autocomplete="off"></label>
+      <div class="skin-switcher" id="skinSwitcher">
+        <button type="button" class="skin-switcher-btn" id="skinSwitcherBtn" aria-haspopup="true" aria-expanded="false" aria-controls="skinSwitcherPopover" title="Switch interface skin">
+          <span class="skin-switcher-swatch" aria-hidden="true"></span>
+          <span class="skin-switcher-label" id="skinSwitcherLabel">Classic</span>
+          <span class="skin-switcher-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="skin-switcher-popover" id="skinSwitcherPopover" role="dialog" aria-label="Select SceneHub skin" hidden>
+          <div class="skin-switcher-head"><strong>Interface Skin</strong><span id="skinPopoverActiveName">Classic</span></div>
+          <div class="skin-switcher-list" id="skinSwitcherList" role="radiogroup" aria-label="Skin presets"></div>
+          <div class="skin-switcher-footer">
+            <label class="skin-pair-toggle"><input type="checkbox" id="skinPairPaletteToggle" checked><span>Pair recommended colors</span></label>
+            <button type="button" class="secondary-btn" id="skinResetBtn">Reset</button>
+          </div>
+        </div>
+      </div>
+      <button class="scan-btn" id="scanBtn" title="Scan library" aria-label="Scan library"><span aria-hidden="true">↻</span><span class="scan-btn-label">Scan library</span></button>
+      <button class="icon-btn" id="randomAllBtn" title="Play a random scene" aria-label="Random scene">⤨</button>
+      <button class="account-btn" id="accountBtn" title="Account and user management">Account</button>
+    </div>
+  </header>
+
+  <div class="bulk-add-toolbar" id="bulkAddToolbar" hidden><label class="bulk-select-all"><input type="checkbox" id="selectAllSearchScenes"><span>Select all scenes in this search</span></label><span class="bulk-selected-count" id="bulkSelectedCount">0 selected</span><span class="bulk-selection-help">Selection stays checked as you search for other scenes or movie titles.</span><label class="bulk-target-label"><span>Destination library</span><select id="bulkTargetLibrary"><option value="">Choose library…</option></select></label><button type="button" class="primary-btn" id="bulkAddSelectedBtn" disabled>＋ Add selected</button><button type="button" class="secondary-btn" id="clearSelectedScenesBtn">Clear selection</button></div>
+
+  <main id="homeView" data-browse="home">
+    <section class="hero" id="hero">
+      <div class="hero-scrim"></div>
+      <div class="hero-copy">
+        <h1 id="heroTitle">Your library</h1>
+        <p id="heroPlot">Loading your catalog…</p>
+        <div class="hero-meta" id="heroMeta"></div>
+        <div class="hero-buttons">
+          <button class="primary-btn" id="heroPlayBtn" hidden>Watch</button>
+          <button class="secondary-btn" id="heroInfoBtn" hidden>Details</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="status-strip" id="statusStrip">
+      <div><span class="status-dot"></span><span id="libraryStatus" aria-live="polite">Loading your library…</span></div>
+      <div class="status-right"><span id="movieCount">0 movies</span><span class="status-separator">·</span><span id="sceneCount">0 scenes</span></div>
+    </section>
+
+    <section class="library-section plugin-widget-dashboard" id="pluginWidgetDashboard" hidden aria-label="Plugin dashboard cards"><div class="section-heading"><div><h2>Plugin cards</h2><p>Declarative widgets enabled by the administrator.</p></div></div><div class="plugin-dashboard-widget-grid" id="pluginWidgetDashboardCards"></div></section>
+
+    <section class="library-section actor-birthdays-section" id="actorBirthdaysSection" hidden aria-labelledby="actorBirthdaysHeading">
+      <div class="section-heading"><div><h2 id="actorBirthdaysHeading">Performer birthdays today</h2><p id="actorBirthdaysSubtitle">Cached performer profiles with birthdays today; open a profile to see indexed movies and scenes.</p></div></div>
+      <div class="actor-birthday-row" id="actorBirthdaysRow"></div>
+    </section>
+
+    <section class="library-section m08-home-links" aria-label="Browse your library">
+      <button type="button" class="secondary-btn" data-browse-link="movies">Browse movies</button>
+      <button type="button" class="secondary-btn" data-browse-link="television">Browse TV shows</button>
+      <button type="button" class="secondary-btn" data-browse-link="favourites">Favourites</button>
+      <button type="button" class="secondary-btn" data-browse-link="library">Collections</button>
+      <button class="secondary-btn" data-browse-link="health">Catalog health</button>
+    </section>
+    <div id="libraryContent">
+      <section class="library-section" id="catalogHealth" aria-labelledby="healthHeading">
+        <h1 id="healthHeading" tabindex="-1">Catalog health</h1>
+        <p id="healthSummary" role="status"></p>
+        <label>Review <select id="healthFilter">
+          <option value="all">All indexed titles and episodes</option>
+          <option value="metadata">Missing metadata</option><option value="art">Missing poster</option>
+          <option value="duplicates">Duplicate candidates</option><option value="complete">Complete metadata</option>
+        </select></label>
+        <div id="healthResults"></div><button type="button" class="secondary-btn" id="healthMore" hidden>Show more</button>
+      </section>
+      <section class="library-section m08-resume" id="continueSection" hidden>
+        <div class="section-heading"><h2>Continue Watching</h2><button type="button" class="secondary-btn" data-browse-link="continue-watching">See all</button></div>
+        <div class="m08-compact-grid" id="continueRow"></div>
+      </section>
+      <section class="library-section" id="recentSection" hidden>
+        <div class="section-heading"><h2>Recently added movies</h2><button type="button" class="secondary-btn" data-browse-link="movies">Browse movies</button></div>
+        <div class="movie-row" id="recentRow"></div>
+      </section>
+      <section class="library-section m08-television" id="televisionSection" aria-labelledby="televisionHeading">
+        <div id="tvBrowse">
+          <h1 id="televisionHeading" tabindex="-1">TV Shows</h1>
+          <div class="collection-browser-tools m08-tv-filters">
+            <label>Find series or episode<input id="tvFilter" type="search" autocomplete="off"></label>
+            <label>Genre<select id="tvGenre"><option value="">All genres</option></select></label>
+            <label>Sort<select id="tvSort"><option value="title">Title (A–Z)</option><option value="title_desc">Title (Z–A)</option></select></label>
+          </div>
+          <p id="tvStatus" class="m08-status" role="status">Loading television…</p>
+          <div id="tvGrid" class="m08-compact-grid"></div>
+        </div>
+        <article id="tvDetail" hidden>
+          <button id="tvBack" class="secondary-btn" type="button">← Back</button>
+          <div class="m08-show-header">
+            <img id="tvPoster" alt="" hidden>
+            <div><h1 id="tvTitle" tabindex="-1"></h1><p class="m08-status" id="tvMeta"></p></div>
+          </div>
+          <div class="m08-season-row">
+            <label>Season <select id="tvSeason"></select></label>
+            <button id="tvWatchSeason" class="primary-btn" type="button">Watch season</button>
+          </div>
+          <ol id="tvEpisodes" class="m08-episodes"></ol>
+        </article>
+      </section>
+      <section class="library-section custom-libraries-section" id="customLibrariesSection">
+        <div class="section-heading custom-library-section-heading"><div><h2>Your custom libraries</h2><p>Curate moments across different movies without copying the files</p><p class="library-selection-status" id="customLibrarySelectionStatus" aria-live="polite">No libraries selected</p><div class="custom-library-layout-tools"><label class="custom-library-size-control" for="customLibraryCardWidth"><span>Card width <output id="customLibraryCardWidthValue">360 px</output></span><input id="customLibraryCardWidth" type="range" min="240" max="560" step="20" value="360" aria-label="Custom library card minimum width"></label><label class="custom-library-size-control custom-library-height-control" for="customLibraryCardHeight"><span>Card height <output id="customLibraryCardHeightValue">150 px</output></span><input id="customLibraryCardHeight" type="range" min="100" max="300" step="10" value="150" aria-label="Custom library card height"></label><button type="button" class="secondary-btn" id="resetCustomLibraryOrderBtn">Reset order</button><button type="button" class="secondary-btn" id="customLibrariesCollapseBtn" aria-expanded="true" aria-controls="customLibrariesContent">⌄ Collapse section</button></div></div><div class="custom-library-random-controls"><label for="customLibraryQueueLimit">Queue size</label><select id="customLibraryQueueLimit" class="random-scene-limit-select"><option value="10">10 scenes</option><option value="50">50 scenes</option><option value="100">100 scenes</option><option value="all">No limit — play all scenes</option></select><button type="button" class="secondary-btn" id="clearSelectedLibrariesBtn">Clear selection</button><button type="button" class="primary-btn" id="playSelectedLibrariesBtn">▶ Random from selected</button></div></div>
+        <div id="customLibrariesContent">
+        <form class="create-custom-library-form" id="createCustomLibraryForm">
+          <label><span>Library name</span><input id="customLibraryName" name="name" required maxlength="70" placeholder="Best Scenes, Emotional, Educational…"></label>
+          <label><span>Description <em>(optional)</em></span><input id="customLibraryDescription" name="description" maxlength="300" placeholder="What makes these scenes special?"></label>
+          <label><span>Emoji icon</span><select id="customLibraryIcon" name="icon"><option value="🎬">🎬 Cinema</option><option value="⭐">⭐ Favorites</option><option value="❤️">❤️ Emotional</option><option value="📚">📚 Educational</option><option value="😂">😂 Comedy</option><option value="👻">👻 Horror</option><option value="⚔️">⚔️ Action</option><option value="🧠">🧠 Thought-provoking</option><option value="🎵">🎵 Music</option><option value="🌄">🌄 Visuals</option><option value="💡">💡 Inspiration</option></select><input id="customLibraryIconFile" name="icon_file" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" aria-label="Choose PNG, JPEG or WebP icon from this PC"><small>Or choose a local PNG/JPG/WebP image (max 2 MiB).</small></label>
+          <button class="primary-btn" type="submit">＋ Create library</button>
+        </form>
+        <div class="folder-library-import">
+          <label><span>Import all scenes from an indexed folder</span><select id="folderLibraryPath"><option value="">Choose a movie folder…</option></select></label>
+          <label><span>Destination library</span><select id="folderLibraryDestination"><option value="">Choose your named library…</option></select></label>
+          <button type="button" class="secondary-btn" id="importFolderLibraryBtn">＋ Add folder to library</button>
+          <small>Works with nested folders such as Indian Movies → Telugu → Super Hit Movies → Gross 200 Million. Scan the parent directory first; files are indexed in place and never copied.</small>
+        </div>
+        <div class="custom-library-grid" id="customLibraryGrid"></div>
+        <div class="custom-library-empty" id="customLibraryEmpty">Create your first collection, then use search to add scenes from any movie.</div>
+        <section class="custom-library-detail" id="customLibraryDetail" hidden>
+          <div class="custom-library-detail-heading"><div><h3 id="customLibraryDetailTitle"></h3><p id="customLibraryDetailDescription"></p><small id="customLibraryDetailCount"></small></div><button class="secondary-btn" id="customLibraryDetailClose" type="button">Close</button></div>
+          <div class="custom-scene-list" id="customLibraryScenes"></div>
+          <div class="custom-library-empty" id="customLibraryScenesEmpty" hidden>No scenes yet. Search for a scene and use “Add to library”.</div>
+          <section class="custom-library-position-section" id="customLibraryPositionsSection" hidden><div class="custom-library-subheading"><div><h4>Position references</h4><p>Saved catalog entries retain their source IDs, images, descriptions, tags and structured metadata. Use Random timestamps to play scenes at saved position bookmarks.</p></div></div><div class="custom-library-position-grid" id="customLibraryPositions"></div></section>
+          <div class="custom-library-empty" id="customLibraryPositionsEmpty" hidden>No position references yet. Search for a position name or tag, then add it to this library.</div>
+          <section class="custom-library-position-clip-section" id="customLibraryPositionClipsSection">
+            <div class="custom-library-subheading"><div><h4>Position clips</h4><p>Each item plays from its saved position timestamp to its saved end time, or to the end of its scene when no end time is set. The next selected clip starts automatically. Adaptive starts with Original and switches to Smooth 480p if sustained frame drops are detected; choose a fixed Smooth quality to force normalization.</p><label class="position-clip-quality-control"><span>Playback quality</span><select id="customLibraryPositionClipQuality"><option value="adaptive">Adaptive (opt-in)</option><option value="auto" selected>Original (no transcode)</option><option value="720p">Smooth 720p</option><option value="480p">Smooth 480p</option><option value="360p">Smooth 360p</option></select></label></div><div class="custom-library-position-clip-controls"><button type="button" class="secondary-btn" id="customLibraryPositionClipsPlayAll" disabled>▶ Play clips in order</button><button type="button" class="primary-btn" id="customLibraryPositionClipsRandom" disabled>⤨ Random clips</button></div></div>
+            <div class="custom-library-position-clip-row" id="customLibraryPositionClips"></div>
+            <div class="custom-library-empty" id="customLibraryPositionClipsEmpty">No position clips yet. Search for a position, choose “Its scenes”, select one or more saved moments, then add them to this library.</div>
+          </section>
+        </section>
+        </div><!-- /customLibrariesContent -->
+      </section>
+      <section class="library-section random-scenes-section" id="randomScenesSection" hidden>
+        <div class="section-heading">
+          <div><h2>Random scene queue</h2><p id="randomScenesSubtitle">Choose Top 10, Top 25, Top 50, Top 100, or all ordinary scenes</p></div>
+          <div class="random-scene-controls"><label class="random-scene-limit-label" for="randomSceneLimitSelect">Queue size</label><select id="randomSceneLimitSelect" class="random-scene-limit-select" aria-label="Random scene queue size"><option value="10" selected>Top 10</option><option value="25">Top 25</option><option value="50">Top 50</option><option value="100">Top 100</option><option value="all">No limit</option></select><button type="button" class="secondary-btn random-scenes-refresh" id="randomSceneRefreshBtn" title="Generate a fresh random queue">⤨ &nbsp; Shuffle queue</button></div>
+        </div>
+        <div class="random-scene-row" id="randomSceneRow" aria-label="Randomly queued individual scenes"></div>
+      </section>
+      <section class="library-section nfo-random-section" id="nfoRandomSection">
+        <div class="section-heading"><div><h2>Random by NFO metadata</h2><p>Build a shuffled scene queue from a specific tag or release year.</p></div></div>
+        <div class="collection-browser-tools"><label><span>NFO tag</span><select id="randomTagSelect"><option value="">Any tag</option></select></label><label><span>Year</span><select id="randomYearSelect"><option value="">Any year</option></select></label><label><span>Queue size</span><select id="nfoRandomLimit"><option value="10">10 scenes</option><option value="25">25 scenes</option><option value="50">50 scenes</option><option value="100">100 scenes</option><option value="all">No limit</option></select></label><button type="button" class="primary-btn" id="playNfoRandomBtn">▶ Play random queue</button></div>
+      </section>
+      <section class="library-section" id="allSection">
+        <details class="collection-disclosure" id="allCollectionDisclosure" open>
+          <summary class="collection-disclosure-summary"><div><h2>Movies</h2><p id="allSubtitle">Every movie folder, one scene at a time</p></div><span class="search-disclosure-chevron" aria-hidden="true">⌄</span></summary>
+          <div class="collection-disclosure-body">
+            <div class="collection-browser-tools" id="collectionBrowserTools" aria-label="Filter and organize movie collection">
+              <label class="collection-tool-search"><span>Filter</span><input id="collectionTextFilter" type="search" placeholder="Title, plot, NFO tag…" autocomplete="off"></label>
+              <label><span>Genre</span><select id="collectionGenreFilter"><option value="">All genres</option></select></label>
+              <label><span>NFO tag</span><select id="collectionTagFilter"><option value="">All tags</option></select></label>
+              <label><span>Year</span><select id="collectionYearFilter"><option value="">All years</option></select></label>
+              <label><span>Sort by</span><select id="collectionSortSelect"><option value="title">Title (A–Z)</option><option value="title_desc">Title (Z–A)</option><option value="year_desc">Year (newest)</option><option value="year_asc">Year (oldest)</option><option value="genre">Genre</option><option value="tag">Tag</option><option value="watched">Most watched</option><option value="recent">Recently added</option></select></label>
+              <label><span>Group by</span><select id="collectionGroupBy"><option value="none">No grouping</option><option value="genre">Genre</option><option value="tag">NFO tag</option><option value="year">Year</option></select></label>
+              <button type="button" class="secondary-btn collection-clear-btn" id="clearCollectionFiltersBtn">Clear filters</button>
+            </div>
+            <div class="movie-grid" id="movieGrid"></div>
+            <div class="empty-state" id="emptyState" hidden><div class="empty-icon">▧</div><h3>Your cinema is waiting</h3><p>Add one or more folders in <b>Settings → Library roots</b>, then choose <b>Scan library</b>.</p><button class="primary-btn" id="emptyScanBtn">Scan library</button></div>
+          </div>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <section class="metadata-view continue-watching-view" id="continueWatchingView" hidden>
+    <header class="metadata-page-heading">
+      <div class="detail-kicker">YOUR PERSONAL QUEUE</div>
+      <h1>Continue watching</h1>
+      <p>Hover a scene to resume inline from its saved position. Preview audio is muted by default; use the speaker control to unmute. Completed scenes begin at the start. Click a card to open the full player.</p>
+    </header>
+    <section class="library-section continue-watching-section" id="continueWatchingSection">
+      <div class="section-heading continue-heading"><div><h2>Pick up where you left off</h2><p id="continueWatchingSubtitle" aria-live="polite">Loading your playback history…</p></div>
+        <div class="random-scene-controls"><label class="random-scene-limit-label" for="continueWatchingLimit">Queue size</label><select id="continueWatchingLimit" class="random-scene-limit-select"><option value="10">10 scenes</option><option value="25">25 scenes</option><option value="50">50 scenes</option><option value="100">100 scenes</option><option value="all">No limit</option></select><button type="button" class="secondary-btn" id="refreshContinueWatchingBtn">↻ Refresh</button></div>
+      </div>
+      <div class="continue-layout-toolbar" aria-label="Continue Watching layout settings">
+        <label><span>View</span><select id="continueViewMode"><option value="grid">Grid</option><option value="list">List</option><option value="compact">Compact cards</option></select></label>
+        <label><span>Videos per row</span><select id="continueColumns"><option value="auto">Auto</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></label>
+        <label class="continue-size-control"><span>Card width / zoom <output id="continueCardSizeValue">390 px</output></span><input id="continueCardSize" type="range" min="200" max="520" step="20" value="390" aria-label="Continue Watching card width"></label>
+        <button type="button" class="secondary-btn" id="resetContinueLayoutBtn">Reset layout</button>
+      </div>
+      <div class="random-scene-row" id="continueWatchingRow"></div>
+      <div class="empty-state" id="continueWatchingEmpty" hidden><div class="empty-icon">▶</div><h3>No continue-watching scenes yet</h3><p>Play a scene in the full player, then close it or pause it so SceneHub can record a resume position.</p></div>
+    </section>
+    <footer class="app-footer"><span>SCENEHUB <span class="footer-version">CONTINUE WATCHING 0.42.21</span></span><span>Media stays in place; libraries index folders without copying files.</span></footer>
+  </section>
+
+  <section class="shorts-view" id="shortsView" hidden aria-label="SceneHub Shorts and position clips">
+    <header class="shorts-page-heading">
+      <h1>Shorts</h1>
+      <div class="shorts-page-actions">
+        <label class="shorts-inline-quality"><span>Current clip quality</span><select id="shortsPlaybackQualityInline" aria-label="Playback quality for current Short" ><option value="auto" selected>Original</option><option value="720p">Smooth 720p</option><option value="480p">Smooth 480p</option><option value="360p">Smooth 360p</option></select></label>
+        <button type="button" class="primary-btn" id="shortsRefreshBtn">↻ Refresh feed</button>
+        <button type="button" class="secondary-btn" id="shortsToggleQueueBtn" aria-expanded="false" aria-controls="shortsFeedAside">☷ Up next</button>
+      </div>
+    </header>
+    <div class="shorts-layout" id="shortsLayout">
+      <section class="shorts-player-column" aria-label="Shorts player">
+        <div class="shorts-player-wrap">
+          <div class="shorts-player" id="shortsPlayer">
+          <div id="shortsPicture" aria-hidden="true"></div>
+          <video class="shorts-deck is-active" id="shortsDeckA" playsinline preload="none" aria-label="Shorts player A"></video>
+          <video class="shorts-deck" id="shortsDeckB" playsinline preload="none" aria-label="Shorts player B"></video>
+          <div class="shorts-placeholder" id="shortsPlaceholder"><span class="shorts-placeholder-icon">▶</span><strong>No Shorts loaded</strong></div>
+          <div class="shorts-gradient"></div>
+          <div class="shorts-overlay-top">
+            <div class="shorts-top-left">
+              <button type="button" id="shortsPlayPauseBtn" class="shorts-icon-btn shorts-play-btn" aria-label="Play" title="" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path class="shorts-play-glyph" d="M8 5.5v13L19 12 8 5.5Z"/><g class="shorts-pause-glyph"><path d="M7 5h4v14H7zM15 5h4v14h-4z"/></g></svg>
+              </button>
+              <button type="button" id="shortsMuteBtn" class="shorts-icon-btn" aria-label="Mute shorts" title="">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path class="shorts-speaker" d="M3 9v6h4l5 4V5L7 9H3Z"/><path class="shorts-volume-wave" d="M15.5 8a6 6 0 0 1 0 8M18.5 5a10 10 0 0 1 0 14"/><path class="shorts-muted-mark" d="m16 9 5 6m0-6-5 6"/></svg>
+              </button>
+            </div>
+            <div class="shorts-mode-indicator"><span class="shorts-live-dot"></span><span id="shortsModeLabel">AUTO SHORTS</span></div>
+            <div class="shorts-top-right">
+              <button type="button" id="shortsSpeedCycleBtn" class="shorts-icon-btn shorts-speed-cycle-btn" aria-label="Playback speed 1×; click to cycle" title="">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0 1 4M20 4v7h-7"/><path d="M8 12h4"/></svg><span id="shortsSpeedCycleLabel">1×</span>
+              </button>
+              <button type="button" id="shortsFullscreenBtn" class="shorts-icon-btn" aria-label="Enter fullscreen" title="">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path class="shorts-fullscreen-enter" d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/><path class="shorts-fullscreen-exit" d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="shorts-overlay-bottom"><strong id="shortsCurrentTitle">No clip loaded</strong><span id="shortsCurrentMeta">Random excerpts</span><small id="shortsPlaybackHealth" class="shorts-playback-health" aria-live="polite"></small></div>
+          <div class="shorts-progress-track" id="shortsProgressTrack" role="slider" tabindex="0" aria-label="Seek within this short" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="shortsProgressFill"></div></div>
+          <div class="shorts-buffering" id="shortsBuffering" role="status" hidden>Loading clip…</div>
+          </div>
+        <div class="shorts-action-rail" role="group" aria-label="Shorts actions">
+          <label class="shorts-speed-control shorts-speed-rail"><select id="shortsSpeedSelect" aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select></label>
+          <div class="shorts-rail-item"><button type="button" id="shortsPreviousBtn" class="shorts-rail-btn" aria-label="Previous clip" title="Previous clip (Up Arrow)">↑</button><span>Previous</span></div>
+          <div class="shorts-rail-item"><button type="button" id="shortsSaveBtn" class="shorts-rail-btn shorts-save-btn" aria-label="Save this clip to Favourites" aria-pressed="false" title="Save this clip to Favourites">♡</button></div>
+          <div class="shorts-rail-item"><button type="button" id="shortsNextBtn" class="shorts-rail-btn" aria-label="Next clip" title="Next clip (Down Arrow)">↓</button><span>Next</span></div>
+          <button type="button" id="shortsAdvanceToggle" class="secondary-btn shorts-advance-toggle" aria-pressed="false" aria-label="Auto Next" title="Switch between Loop and Auto Next">Loop</button>
+        </div>
+        </div>
+      </section>
+      <aside class="shorts-feed-aside" id="shortsFeedAside" hidden><div class="shorts-feed-aside-heading"><div><h2>Up next</h2><p id="shortsFeedSummary">No feed loaded.</p></div><button type="button" class="secondary-btn" id="shortsShuffleBtn" title="Shuffle current feed">⤨ Shuffle</button></div><div class="shorts-feed-list" id="shortsFeedList"></div></aside>
+    </div>
+  </section>
+
+  <section class="metadata-view actors-filter-view" id="actorsFilterView" hidden aria-label="Actor metadata filters">
+    <header class="metadata-page-heading">
+      <div class="detail-kicker">ACTOR DISCOVERY · LOCAL LIBRARY</div>
+      <h1>Actors</h1>
+      <p>Filter indexed performers using saved TPDB/TMDB or custom metadata. Type into a searchable field and select a suggested value; unavailable attributes remain unknown.</p>
+    </header>
+    <section class="actors-filter-panel" aria-labelledby="actorsFilterHeading">
+      <div class="actors-filter-heading">
+        <div><h2 id="actorsFilterHeading">Find actors by metadata</h2><p id="actorsFilterStatus" role="status" aria-live="polite">Loading actors from your indexed library…</p></div>
+        <div class="actors-filter-toolbar">
+          <button class="secondary-btn" id="actorsIndexBtn" type="button">↻ Build / refresh metadata index</button>
+          <button class="secondary-btn" id="actorsFilterResetBtn" type="button">Reset filters</button>
+          <button class="primary-btn" id="actorsFilterApplyBtn" type="button">Apply filters</button>
+        </div>
+      </div>
+      <label class="actors-name-filter"><span>Actor name</span><input id="actorsFilterName" type="search" placeholder="Search actor names…" autocomplete="off"></label>
+      <details class="actors-filter-group" open>
+        <summary>Appearance and profile</summary>
+        <div class="actors-filter-grid">
+          <label><span>Cup size</span><select id="actorsFilterCupSize"><option value="">Any</option></select><datalist id="actorsFilterCupSizeOptions"></datalist></label>
+          <label><span>Fake boobs</span><select id="actorsFilterFakeBoobs"><option value="">Any</option></select><datalist id="actorsFilterFakeBoobsOptions"></datalist></label>
+          <label><span>Same-sex only</span><select id="actorsFilterSameSex"><option value="">Any</option></select><datalist id="actorsFilterSameSexOptions"></datalist></label>
+          <label><span>Hair colour</span><select id="actorsFilterHairColour"><option value="">Any</option></select><datalist id="actorsFilterHairColourOptions"></datalist></label>
+          <label><span>Eye colour</span><select id="actorsFilterEyeColour"><option value="">Any</option></select><datalist id="actorsFilterEyeColourOptions"></datalist></label>
+          <label><span>Gender</span><select id="actorsFilterGender"><option value="">Any</option></select><datalist id="actorsFilterGenderOptions"></datalist></label>
+          <label><span>Nationality</span><select id="actorsFilterNationality"><option value="">Any</option></select><datalist id="actorsFilterNationalityOptions"></datalist></label>
+          <label><span>Ethnicity</span><select id="actorsFilterEthnicity"><option value="">Any</option></select><datalist id="actorsFilterEthnicityOptions"></datalist></label>
+          <label><span>Astrology / horoscope</span><select id="actorsFilterAstrology"><option value="">Any</option></select><datalist id="actorsFilterAstrologyOptions"></datalist></label>
+          <label><span>Birthplace code</span><select id="actorsFilterBirthplaceCode"><option value="">Any</option></select><datalist id="actorsFilterBirthplaceCodeOptions"></datalist></label>
+        </div>
+      </details>
+      <details class="actors-filter-group" open>
+        <summary>Measurements and BMI</summary>
+        <div class="actors-filter-grid actors-numeric-grid">
+          <label><span>Height (cm)</span><div class="actors-numeric-control"><select id="actorsFilterHeightOp" aria-label="Height comparison"><option value="eq">=</option><option value="gt">&gt;</option><option value="lt">&lt;</option><option value="gte">≥</option><option value="lte">≤</option></select><input id="actorsFilterHeight" inputmode="decimal" type="number" min="0" step="any" placeholder="cm"></div></label>
+          <label><span>Weight (kg)</span><div class="actors-numeric-control"><select id="actorsFilterWeightOp" aria-label="Weight comparison"><option value="eq">=</option><option value="gt">&gt;</option><option value="lt">&lt;</option><option value="gte">≥</option><option value="lte">≤</option></select><input id="actorsFilterWeight" inputmode="decimal" type="number" min="0" step="any" placeholder="kg"></div></label>
+          <label><span>Waist (cm)</span><div class="actors-numeric-control"><select id="actorsFilterWaistOp" aria-label="Waist comparison"><option value="eq">=</option><option value="gt">&gt;</option><option value="lt">&lt;</option><option value="gte">≥</option><option value="lte">≤</option></select><input id="actorsFilterWaist" inputmode="decimal" type="number" min="0" step="any" placeholder="cm"></div></label>
+          <label><span>Hips (cm)</span><div class="actors-numeric-control"><select id="actorsFilterHipsOp" aria-label="Hips comparison"><option value="eq">=</option><option value="gt">&gt;</option><option value="lt">&lt;</option><option value="gte">≥</option><option value="lte">≤</option></select><input id="actorsFilterHips" inputmode="decimal" type="number" min="0" step="any" placeholder="cm"></div></label>
+          <label><span>BMI (kg/m²)</span><div class="actors-numeric-control"><select id="actorsFilterBmiOp" aria-label="BMI comparison"><option value="eq">=</option><option value="gt">&gt;</option><option value="lt">&lt;</option><option value="gte">≥</option><option value="lte">≤</option></select><input id="actorsFilterBmi" inputmode="decimal" type="number" min="0" step="any" placeholder="BMI"></div></label>
+        </div>
+        <p class="actors-filter-help">Dropdowns are searchable: type a prefix such as 34 to find matching cup-size options, then select a complete value. Values are normalized by explicit units; BMI is recalculated from weight and height whenever both are available.</p>
+      </details>
+      <details class="actors-filter-group">
+        <summary>Birthday and career years</summary>
+        <div class="actors-filter-grid actors-numeric-grid">
+          <label><span>Birthday year</span><div class="actors-numeric-control"><select id="actorsFilterBirthdayYearOp" aria-label="Birthday year comparison"><option value="eq">=</option><option value="gt">&gt;</option><option value="lt">&lt;</option><option value="gte">≥</option><option value="lte">≤</option></select><input id="actorsFilterBirthdayYear" type="number" min="1800" max="2200" step="1" placeholder="Year"></div></label>
+          <label><span>Birthday month</span><select id="actorsFilterBirthdayMonth"><option value="">Any</option></select><datalist id="actorsFilterBirthdayMonthOptions"></datalist></label>
+          <label><span>Birthday day</span><select id="actorsFilterBirthdayDay"><option value="">Any</option></select><datalist id="actorsFilterBirthdayDayOptions"></datalist></label>
+          <label><span>Career start year</span><div class="actors-numeric-control"><select id="actorsFilterCareerStartOp" aria-label="Career start year comparison"><option value="eq">=</option><option value="gt">&gt;</option><option value="lt">&lt;</option><option value="gte">≥</option><option value="lte">≤</option></select><input id="actorsFilterCareerStart" type="number" min="1800" max="2200" step="1" placeholder="Year"></div></label>
+          <label><span>Career end year</span><div class="actors-numeric-control"><select id="actorsFilterCareerEndOp" aria-label="Career end year comparison"><option value="eq">=</option><option value="gt">&gt;</option><option value="lt">&lt;</option><option value="gte">≥</option><option value="lte">≤</option></select><input id="actorsFilterCareerEnd" type="number" min="1800" max="2200" step="1" placeholder="Year"></div></label>
+        </div>
+      </details>
+    </section>
+    <section class="actors-filter-results-section">
+      <div class="section-heading"><div><h2>Matching actors</h2><p id="actorsFilterResultsSummary">Build the metadata index to filter profile attributes.</p></div></div>
+      <div class="actors-filter-results" id="actorsFilterResults"></div>
+      <div class="empty-state" id="actorsFilterEmpty" hidden><div class="empty-icon">⌕</div><h3>No matching actors</h3><p>Try removing a filter or load more saved actor profile metadata.</p></div>
+    </section>
+    <footer class="app-footer"><span>SCENEHUB <span class="footer-version">ACTOR FILTERS 0.42.21</span></span><span>Metadata filters use locally indexed actor profiles; unavailable fields are left unknown.</span></footer>
+  </section>
+
+  <section class="metadata-view actor-appearance-view" id="actorAppearanceView" hidden aria-label="Actor appearance and measurement workspace">
+    <header class="metadata-page-heading">
+      <div class="detail-kicker">LOCAL REFERENCE WORKSPACE</div>
+      <h1>Appearance &amp; Measurements</h1>
+      <p>Store non-explicit, authorized adult reference views and keep image-assisted estimates separate from documented facts. Measurements are approximate and must be checked against a reliable source.</p>
+    </header>
+    <section class="metadata-panel actor-appearance-panel">
+      <div class="metadata-panel-heading"><div><h2>Actor profile</h2><p id="appearanceStatus" role="status" aria-live="polite">Choose an indexed actor to load or create an appearance record.</p></div><div class="metadata-toolbar"><button type="button" class="secondary-btn" id="appearanceRefreshActorsBtn">↻ Refresh actors</button><button type="button" class="secondary-btn" id="appearanceLoadBtn">Load</button><button type="button" class="primary-btn" id="appearanceSaveBtn">Save profile</button></div></div>
+      <div class="actor-appearance-form-grid">
+        <label><span>Actor in SceneHub</span><select id="appearanceActorSelect"><option value="">Loading actor list…</option></select></label>
+        <label><span>Known height (cm; optional scale reference)</span><input id="appearanceHeightCm" type="number" min="30" max="300" step="0.1" placeholder="e.g. 170"></label>
+        <label><span>Hair colour (visual note)</span><input id="appearanceHairColour" maxlength="100" placeholder="e.g. dark brown"></label>
+        <label><span>Eye colour (visual note)</span><input id="appearanceEyeColour" maxlength="100" placeholder="e.g. hazel; lighting may affect appearance"></label>
+        <label class="wide"><span>Tattoos / visible marks (manual notes)</span><textarea id="appearanceTattooNotes" rows="2" maxlength="4000" placeholder="Describe visible locations; do not infer identity or medical history."></textarea></label>
+        <label class="wide"><span>Appearance notes</span><textarea id="appearanceNotes" rows="2" maxlength="4000" placeholder="Non-sensitive visible characteristics and distinguishing details."></textarea></label>
+      </div>
+      <details class="actors-filter-group" open><summary>Measurements (cm)</summary><div class="actor-appearance-form-grid">
+        <label><span>Bust circumference</span><input id="appearanceBustCm" type="number" min="1" max="300" step="0.1" placeholder="Optional"></label>
+        <label><span>Waist circumference</span><input id="appearanceWaistCm" type="number" min="1" max="300" step="0.1" placeholder="Optional"></label>
+        <label><span>Hip circumference</span><input id="appearanceHipsCm" type="number" min="1" max="300" step="0.1" placeholder="Optional"></label>
+        <label><span>Measurement method</span><select id="appearanceMeasurementMethod"><option value="manual">Manual entry</option><option value="documented">Documented source</option><option value="image-assisted-estimate">Image-assisted estimate</option></select></label>
+        <label class="wide"><span>Measurement confidence / limitations</span><input id="appearanceMeasurementConfidence" maxlength="120" placeholder="e.g. low confidence, perspective and pose affect estimate"></label>
+      </div><p class="form-help">Image-based dimensions are approximate. Cup size and body-modification/surgery status are not reliably inferable from pictures; record these only when explicitly documented, not as visual guesses.</p></details>
+      <details class="actors-filter-group"><summary>Documented identity / source notes (optional, manual only)</summary><div class="actor-appearance-form-grid">
+        <label><span>Gender / pronouns (documented)</span><input id="appearanceDocumentedGender" maxlength="300" placeholder="Only if sourced or self-described"></label>
+        <label><span>Ethnicity (documented, never image-inferred)</span><input id="appearanceDocumentedEthnicity" maxlength="300" placeholder="Optional; source required in notes"></label>
+        <label><span>Cup size (documented only)</span><input id="appearanceDocumentedCupSize" maxlength="100" placeholder="Do not estimate from image"></label>
+        <label><span>Documented body modification notes</span><input id="appearanceDocumentedMods" maxlength="1000" placeholder="Only if reliably documented"></label>
+        <label class="wide"><span>Source URL / citation</span><input id="appearanceSourceUrl" maxlength="2000" type="url" placeholder="https://…"></label>
+        <label class="wide"><span>Source / verification notes</span><textarea id="appearanceSourceNotes" rows="2" maxlength="2000" placeholder="Publisher, date, self-description or how a value was verified."></textarea></label>
+      </div></details>
+      <div class="actor-appearance-views">
+        <h2>Reference views</h2><p class="form-help">Use non-explicit reference images of adults that you are authorized to store. Files stay on this SceneHub server; only JPEG, PNG or WebP up to 8 MB each are accepted.</p>
+        <div class="actor-appearance-image-grid">
+          <label class="actor-appearance-image-card"><strong>Front view</strong><img id="appearanceFrontPreview" alt="Front reference preview" hidden><input id="appearanceFrontFile" type="file" accept="image/jpeg,image/png,image/webp"><small>Used for front widths and visual notes.</small></label>
+          <label class="actor-appearance-image-card"><strong>Side view</strong><img id="appearanceSidePreview" alt="Side reference preview" hidden><input id="appearanceSideFile" type="file" accept="image/jpeg,image/png,image/webp"><small>Used for front-to-back depths.</small></label>
+          <label class="actor-appearance-image-card"><strong>Back view</strong><img id="appearanceBackPreview" alt="Back reference preview" hidden><input id="appearanceBackFile" type="file" accept="image/jpeg,image/png,image/webp"><small>Reference for visible marks and notes.</small></label>
+        </div>
+      </div>
+      <div class="actor-appearance-toolbar"><button type="button" class="secondary-btn" id="appearanceExportBtn">Export JSON for Appearance Studio</button><label class="secondary-btn actor-appearance-import-label">Import Studio JSON<input id="appearanceImportFile" type="file" accept="application/json,.json" hidden></label></div>
+    </section>
+    <footer class="app-footer"><span>SCENEHUB · APPEARANCE 0.42.21</span><span>Images and derived estimates remain separate from verified metadata. No ethnicity, gender identity, cup-size or surgery prediction is performed.</span></footer>
+  </section>
+
+  <section class="metadata-view" id="movieImageLibraryView" hidden></section>
+  <section class="metadata-view actor-image-library-view" id="actorImageLibraryView" hidden aria-label="Actor image library">
+    <header class="metadata-page-heading">
+      <div class="detail-kicker">LOCAL ACTOR IMAGE CATALOG</div>
+      <h1>Actor Image Library</h1>
+      <p>Organize multiple reference images by indexed actor and image category. Search across actor names, categories, original filenames and generated IDs such as <strong>Actor_Name_Portrait_001.jpg</strong>. Only add images you are authorized to store.</p>
+    </header>
+    <section class="metadata-panel actor-image-library-panel">
+      <div class="metadata-panel-heading">
+        <div><h2>Search and map images</h2><p id="actorImageStatus" role="status" aria-live="polite">Select an actor to add images, or search the whole catalog.</p></div>
+        <div class="metadata-toolbar"><button type="button" class="secondary-btn" id="actorImageRefreshBtn">↻ Refresh</button></div>
+      </div>
+      <div class="actor-image-library-search-grid">
+        <label><span>Actor profile</span><select id="actorImageActorSelect"><option value="">All actors — search catalog</option></select><small>Choose a specific actor before uploading. Each image is stored against that actor's SceneHub profile.</small></label>
+        <label><span>Search images</span><input id="actorImageSearch" type="search" maxlength="240" placeholder="Actor_Name_Portrait, Portrait, or actor name…"><small>Search accepts actor + category (underscores or spaces) or just a category name.</small></label>
+        <label><span>Category filter</span><select id="actorImageCategoryFilter"><option value="">All categories</option></select></label>
+      </div>
+    </section>
+    <section class="metadata-panel actor-image-library-panel">
+      <div class="metadata-panel-heading"><div><h2>Add images</h2><p>Choose one category and add multiple files, or select a local folder containing images.</p></div></div>
+      <div class="actor-image-library-upload-grid">
+        <label><span>Image category / field</span><select id="actorImageUploadCategory"></select></label>
+        <label><span>Select image files</span><input id="actorImageFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,.jpg,.jpeg,.png,.webp,.gif,.avif" multiple><small>Multiple JPEG, PNG, WebP, GIF or AVIF images · up to 20 MB each.</small></label>
+        <label><span>Or select a local folder</span><input id="actorImageFolderFiles" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,.jpg,.jpeg,.png,.webp,.gif,.avif" multiple webkitdirectory directory><small>Non-image files are skipped. The selected category applies to all images in the folder.</small></label>
+        <button type="button" class="primary-btn" id="actorImageUploadBtn">＋ Add selected images</button>
+      </div>
+      <div class="actor-image-library-custom-field"><label for="actorImageNewCategory"><span>Add a custom category / field</span><input id="actorImageNewCategory" type="text" maxlength="80" placeholder="e.g. Portrait, Costume, Production still"></label><button type="button" class="secondary-btn" id="actorImageAddCategoryBtn">＋ Create field</button></div>
+      <p class="form-help">Files stay on this SceneHub server under its application data directory. Stored names follow Actor_Name_Category_001.ext, with the sequence incremented for additional images in the same actor/category. The original filename is also retained in the catalog.</p>
+    </section>
+    <section class="actor-image-library-results">
+      <details class="actor-image-catalog-disclosure" id="actorImageCatalogDisclosure" open>
+        <summary class="actor-image-catalog-summary"><span><strong>Catalog images</strong><small id="actorImageResultsSummary">Loading categories and images…</small></span><span class="actor-image-disclosure-chevron" aria-hidden="true">⌄</span></summary>
+        <div class="actor-image-catalog-body">
+          <div class="actor-image-catalog-toolbar"><label class="actor-image-select-all"><input type="checkbox" id="actorImageSelectAllPage"><span>Select this page</span></label><span id="actorImageSelectionSummary" role="status" aria-live="polite">0 selected</span><label><span>Images per page</span><select id="actorImagePageSize"><option value="12">12</option><option value="24">24</option><option value="48" selected>48</option><option value="96">96</option><option value="192">192</option></select></label><button class="secondary-btn" id="actorImageDeleteSelectedBtn" type="button" disabled>Delete selected</button></div>
+          <div class="actor-image-library-grid" id="actorImageGrid"></div>
+          <div class="empty-state" id="actorImageEmpty" hidden><div class="empty-icon">▧</div><h3>No images found</h3><p>Select an actor and category, or clear the search to see saved images.</p></div>
+          <div class="actor-image-pagination"><button type="button" class="secondary-btn" id="actorImagePrevPageBtn" disabled>← Previous</button><span id="actorImagePageSummary" aria-live="polite">Page 1</span><button type="button" class="secondary-btn" id="actorImageNextPageBtn" disabled>Next →</button></div>
+        </div>
+      </details>
+    </section>
+    <footer class="app-footer"><span>SCENEHUB · ACTOR IMAGE LIBRARY 0.42.21</span><span>Images are attached to actor IDs and categorized independently of movie files and Appearance metadata.</span></footer>
+  </section>
+
+  <section class="metadata-view favourites-view" id="favouritesView" hidden>
+    <header class="metadata-page-heading"><div class="detail-kicker">YOUR PERSONAL COLLECTION</div><h1>Favourites</h1><p>Scenes saved with the heart button. Original video files are never copied.</p></header>
+    <section class="library-section favourites-shelf"><div class="section-heading"><div><h2>Favourite scenes</h2><p id="favouritesSubtitle" aria-live="polite">Loading favourites…</p></div><div class="favourite-queue-controls"><label for="favouriteScenesQueueLimit">Queue size</label><select id="favouriteScenesQueueLimit" class="random-scene-limit-select"><option value="10">10 scenes</option><option value="25">25 scenes</option><option value="50">50 scenes</option><option value="100">100 scenes</option><option value="all">All favourite scenes</option></select><button class="primary-btn" type="button" id="playFavouriteScenesBtn">⤨ Random playback</button><button class="secondary-btn" type="button" id="refreshFavouritesBtn">↻ Refresh</button></div></div><div class="scene-search-grid" id="favouritesGrid"></div><div class="empty-state" id="favouritesEmpty" hidden><div class="empty-icon">♥</div><h3>No favourite scenes yet</h3><p>Use the heart button on a scene card or in the player to save it here.</p></div></section>
+    <section class="library-section favourites-shelf favourites-clips-shelf" id="favouriteShortClipsSection"><div class="section-heading"><div><h2>Favourite clips · Shorts</h2><p id="favouriteShortClipsSubtitle" aria-live="polite">Short excerpts saved from Shorts/Reels.</p></div><div class="favourite-queue-controls"><button class="primary-btn" type="button" id="playFavouriteShortClipsBtn">⤨ Random clips</button><button class="secondary-btn" type="button" id="refreshFavouriteShortClipsBtn">↻ Refresh</button></div></div><div class="favourite-short-clips-grid" id="favouriteShortClipsGrid"></div><div class="empty-state" id="favouriteShortClipsEmpty" hidden><div class="empty-icon">♥</div><h3>No favourite clips yet</h3><p>In Shorts/Reels, press ♡ Save to keep a timestamp-only clip here.</p></div></section>
+    <section class="library-section favourites-shelf"><div class="section-heading"><div><h2>Favourite movies</h2><p id="favouriteMoviesSubtitle" aria-live="polite">Movies saved with the heart on a movie card.</p></div><div class="favourite-queue-controls"><label for="favouriteMoviesQueueLimit">Queue size</label><select id="favouriteMoviesQueueLimit" class="random-scene-limit-select"><option value="10">10 scenes</option><option value="25">25 scenes</option><option value="50">50 scenes</option><option value="100">100 scenes</option><option value="all">All scenes from favourite movies</option></select><button class="primary-btn" type="button" id="playFavouriteMoviesBtn">⤨ Random playback</button></div></div><div class="movie-grid" id="favouriteMoviesGrid"></div><div class="empty-state" id="favouriteMoviesEmpty" hidden><div class="empty-icon">♥</div><h3>No favourite movies yet</h3><p>Use the heart button on a movie card to save movies here.</p></div></section>
+    <footer class="app-footer"><span>SCENEHUB <span class="footer-version">FAVOURITES</span></span><span>Per-user saved scenes · no media duplication</span></footer>
+  </section>
+
+  <section class="search-results-view" id="searchView" hidden>
+    <div class="section-heading"><div><h2>Search results</h2><p id="searchSubtitle" role="status"></p></div></div>
+    <div class="search-options"><label><input id="searchIncludeMetadata" type="checkbox"> <span>Include NFO metadata</span></label><small>Includes plot, cast, director, genres and tags for movie matches. Scene results match individual scene filenames/titles only, so a movie-level match does not flood the results with every clip.</small></div>
+    <section class="library-section" id="searchTelevisionSection" hidden>
+      <div class="section-heading"><h2>TV Shows</h2></div>
+      <div id="searchTvGrid" class="m08-compact-grid"></div>
+    </section>
+    <section class="library-section search-positions-section" id="searchPositionsSection" hidden>
+      <details class="search-results-disclosure" id="searchPositionsDisclosure">
+        <summary class="search-results-summary"><div><h2>Positions &amp; moments <span class="search-result-count" id="searchPositionResultCount"></span></h2><p>Search a name or #ID. Type “positions” to browse everything or “unmapped” to find positions without timestamps.</p></div><span class="search-disclosure-chevron" aria-hidden="true">⌄</span></summary>
+        <div class="search-results-body"><div class="position-search-queue-controls"><select id="positionResultFilter" aria-label="Filter position results"><option value="all">All positions</option><option value="used">Mapped</option><option value="unused">Unmapped</option></select><label for="positionSearchQueueLimit">Timestamp queue</label><select id="positionSearchQueueLimit" aria-label="Number of saved position timestamps to shuffle"><option value="10">10 timestamps</option><option value="25">25 timestamps</option><option value="50">50 timestamps</option><option value="100">100 timestamps</option><option value="all">All timestamps</option></select></div><div class="search-position-grid" id="searchPositionGrid"></div></div>
+      </details>
+    </section>
+    <section class="library-section search-scenes-section" id="searchScenesSection" hidden>
+      <details class="search-results-disclosure" id="searchScenesDisclosure">
+        <summary class="search-results-summary"><div><h2>Matching scenes / videos <span class="search-result-count" id="searchSceneResultCount"></span></h2><p>Individual scene filenames and titles, even when the movie folder has a different name. Expand to browse or random-play results.</p></div><span class="search-disclosure-chevron" aria-hidden="true">⌄</span></summary>
+        <div class="search-results-body"><div class="random-scene-controls search-result-actions"><label class="random-scene-limit-label" for="searchQueueLimit">Queue size</label><select id="searchQueueLimit" class="random-scene-limit-select"><option value="10">10 scenes</option><option value="25">25 scenes</option><option value="50">50 scenes</option><option value="100">100 scenes</option><option value="all">All results</option></select><button type="button" class="secondary-btn" id="selectAllSearchForQueueBtn">Select all</button><button type="button" class="primary-btn" id="playSearchRandomQueueBtn">▶ Random queue</button></div><div class="scene-search-grid" id="searchSceneGrid"></div></div>
+      </details>
+    </section>
+    <section class="library-section search-movies-section" id="searchMoviesSection" hidden>
+      <details class="search-results-disclosure" id="searchMoviesDisclosure">
+        <summary class="search-results-summary"><div><h2>Collection / movies <span class="search-result-count" id="searchMovieResultCount"></span></h2><p>Movie-folder and metadata matches. Expand to view matching movie cards.</p></div><span class="search-disclosure-chevron" aria-hidden="true">⌄</span></summary>
+        <div class="search-results-body"><div class="movie-grid" id="searchGrid"></div></div>
+      </details>
+    </section>
+    <section class="library-section search-actors-section" id="searchActorsSection" hidden>
+      <details class="search-results-disclosure" id="searchActorsDisclosure">
+        <summary class="search-results-summary"><div><h2>People <span class="search-result-count" id="searchActorResultCount"></span></h2><p>Actors and their filmographies.</p></div><span class="search-disclosure-chevron" aria-hidden="true">⌄</span></summary>
+        <div class="search-results-body"><div class="actor-grid" id="searchActorGrid"></div></div>
+      </details>
+    </section>
+    <div class="empty-state" id="searchEmpty" hidden><h3 id="searchEmptyTitle">No matches found</h3><p>Try a scene name such as “intro”, a movie title or an actor.</p></div>
+  </section>
+
+
+  <section class="metadata-view" id="metadataView" hidden>
+    <header class="metadata-page-heading">
+      <div class="detail-kicker">LIBRARY MAINTENANCE</div>
+      <h1>Metadata scraper</h1>
+      <p>Choose TPDB or TMDB for each manual lookup or batch job. Search by movie-folder name, preview candidates, and explicitly approve the metadata before NFO files or artwork are changed. Nested category folders are supported.</p>
+      <div class="metadata-root-label" id="metadataRootLabel">Media root not scanned yet.</div>
+    </header>
+
+    <section class="metadata-panel metadata-config-panel">
+      <div class="metadata-panel-heading"><div><h2>Metadata providers</h2><p>Choose which provider to use for the next manual lookup or batch scrape. API tokens stay on your SceneHub PC and are never sent to the browser as readable values.</p></div></div>
+      <div class="metadata-config-grid metadata-provider-grid">
+        <label><span>Provider for manual and batch scraping</span><select id="metadataProvider"><option value="tpdb">ThePornDB (TPDB)</option><option value="tmdb">The Movie Database (TMDB)</option><option value="stashdb">StashDB (scenes)</option></select><small>Change this before clicking “Search selected folders” or a movie row's “Scrape one”.</small></label>
+        <label class="metadata-token-field"><span>TPDB API token</span><input id="tpdbTokenInput" type="password" autocomplete="new-password" placeholder="Paste TPDB API token"><small id="tpdbTokenStatus">Token not configured</small><small>Environment variable THEPORNDB_API_TOKEN takes precedence.</small></label>
+        <label class="metadata-token-field"><span>TMDB API Read Access Token</span><input id="tmdbTokenInput" type="password" autocomplete="new-password" placeholder="Paste TMDB Read Access Token"><small id="tmdbTokenStatus">Token not configured</small><small>Use the Bearer token from TMDB account settings; TMDB is not the same as the v3 API key.</small></label>
+        <label class="metadata-token-field"><span>StashDB API key (optional)</span><input id="stashdbApiKeyInput" type="password" autocomplete="new-password" placeholder="Paste StashDB API key"><small id="stashdbApiKeyStatus">Not configured</small><small>Used only when you explicitly import a StashDB performer profile.</small></label>
+        <label><span>TPDB lookup strategy</span><select id="tpdbLookupMode"><option value="movies_then_scenes">Movies first, then Scenes if no movie results</option><option value="movies">Movies only</option><option value="scenes">Scenes only</option><option value="jav">JAV only</option></select></label>
+        <label><span>Minimum match score</span><input id="tpdbMinScore" type="number" min="0" max="1" step="0.01" value="0.82"></label>
+        <label><span>Minimum score margin</span><input id="tpdbMinMargin" type="number" min="0" max="1" step="0.01" value="0.10"></label>
+      </div>
+      <div class="metadata-config-actions"><label class="metadata-inline-check"><input type="checkbox" id="tpdbDownloadArtwork" checked><span>Download posters, backdrops and performer images when applying approved metadata</span></label><button class="primary-btn" type="button" id="saveTpdbConfigBtn">Save provider settings</button></div>
+      <div class="metadata-storage-policy"><label class="metadata-inline-check"><input type="checkbox" id="centralActorStorage" checked><span><strong>Centralize actor profiles and portraits in SceneHub (recommended)</strong></span></label><p>Stores one JSON profile and one compact portrait per actor in the active SceneHub data directory. New refreshes do not create duplicate actor JSON/JPG files in every movie folder. Existing movie-folder files are preserved for compatibility. Uncheck to also write legacy per-movie copies for future refreshes.</p><small id="centralActorStoragePath">Central store path: loading…</small></div>
+      <p class="metadata-small-note" id="tpdbConfigMessage" aria-live="polite"></p>
+      <p class="metadata-small-note metadata-attribution">This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+    </section>
+
+    <section class="metadata-panel metadata-collapsible-panel">
+      <details class="metadata-collapsible" id="metadataFoldersCollapsible">
+        <summary class="metadata-collapsible-summary"><div><h2>Choose which folders to scrape</h2><p>Select individual movie folders or select a category to include all movie folders beneath it. Unselected folders will not be queried.</p></div><span class="metadata-collapse-indicator" aria-hidden="true">⌄</span></summary>
+        <div class="metadata-collapsible-body">
+          <div class="metadata-panel-heading metadata-inner-tools"><span class="metadata-inner-label">Folder selection</span><button class="secondary-btn" type="button" id="refreshMetadataFoldersBtn">↻ Scan folders</button></div>
+          <div class="metadata-toolbar">
+            <label class="metadata-filter"><span>Filter folders</span><input id="metadataFolderFilter" type="search" placeholder="Hollywood, Anime, movie title…"></label>
+            <label class="metadata-scope-filter"><span>Show folder group</span><select id="metadataFolderScopeSelect"><option value="">All roots and folders</option></select></label>
+            <button class="secondary-btn" id="metadataSelectAllBtn" type="button">Select all movie folders</button>
+            <button class="secondary-btn" id="metadataSelectMissingBtn" type="button">Select folders without provider metadata</button>
+            <button class="secondary-btn" id="metadataClearSelectionBtn" type="button">Clear selection</button>
+          </div>
+          <div class="metadata-selection-summary"><span id="metadataFolderSummary">Scan the folder tree to begin.</span><label class="metadata-inline-check"><input id="metadataOnlyMissing" type="checkbox" checked><span>Skip folders already matched in the selected provider</span></label></div>
+          <div class="metadata-folder-tree" id="metadataFolderTree"><div class="metadata-empty">Click “Scan folders” to discover movie folders and category folders.</div></div>
+          <div class="metadata-manual-search metadata-quick-search">
+            <label><span>Find movie folder (type to filter)</span><input id="metadataQuickMovieFolderFilter" type="search" placeholder="Type a title or folder path…" autocomplete="off"></label>
+            <label><span>Matching movie folder</span><select id="metadataQuickMovieFolder"><option value="">Choose a matching movie folder…</option></select><small id="metadataQuickMovieFolderCount">0 movie folders</small></label>
+            <label><span>Provider search title (optional)</span><input id="metadataQuickSearchQuery" type="search" placeholder="Defaults to the movie folder name" maxlength="200"></label>
+            <div class="metadata-quick-search-actions"><button class="secondary-btn" id="metadataQuickReviewSearchBtn" type="button">⌕ Search &amp; review</button><button class="primary-btn" id="metadataQuickAutoSearchBtn" type="button">⚡ Auto-scrape clear matches</button></div>
+            <small class="metadata-quick-search-note">Both actions use the selected provider. Automatic search requires a high score and a clear lead. Other results remain in Review.</small>
+          </div>
+          <div class="metadata-runbar"><div><strong id="metadataJobMessage">Ready when you are.</strong><small id="metadataJobDetails">Searching does not modify videos or download artwork. You review matches before applying them.</small></div><button class="primary-btn" id="searchSelectedMetadataBtn" type="button" disabled>⌕ Search selected folders</button></div>
+          <div class="metadata-progress-track" id="metadataProgressTrack" hidden><div id="metadataProgressFill"></div></div>
+        </div>
+      </details>
+    </section>
+
+    <section class="metadata-panel metadata-results-panel metadata-collapsible-panel" id="metadataResultsPanel">
+      <details class="metadata-collapsible" id="metadataReviewCollapsible" open>
+        <summary class="metadata-collapsible-summary"><div><h2>Preview and review metadata matches</h2><p>Inspect candidates and approve them before writing NFO metadata or artwork. Applied matches move to the Applied metadata section.</p></div><span class="metadata-collapse-indicator" aria-hidden="true">⌄</span></summary>
+        <div class="metadata-collapsible-body">
+          <div class="metadata-panel-heading metadata-inner-tools"><span class="metadata-inner-label">Review results</span><button class="secondary-btn" type="button" id="reloadMetadataResultsBtn">↻ Refresh results</button></div>
+          <div class="metadata-results-options"><label class="metadata-inline-check"><input id="metadataOverwriteExisting" type="checkbox"><span>Overwrite existing non-empty NFO fields and local artwork (use carefully)</span></label><span id="metadataApprovedCount">0 matches selected</span></div>
+          <div class="metadata-result-list" id="metadataResultList"><div class="metadata-empty">No pending matches. Search selected folders or use manual movie search.</div></div>
+          <div class="metadata-runbar"><div><strong>Apply reviewed matches</strong><small>Writes movie.nfo metadata and optional artwork beside each selected movie folder. Scene videos are not moved or altered.</small></div><button class="primary-btn" id="applySelectedMetadataBtn" type="button" disabled>✓ Apply selected matches</button></div>
+        </div>
+      </details>
+    </section>
+
+    <section class="metadata-panel metadata-collapsible-panel" id="metadataAutoPanel">
+      <details class="metadata-collapsible" id="metadataAutoCollapsible">
+        <summary class="metadata-collapsible-summary"><div><h2>Automatic scraping</h2><p>Search the selected movie folders and automatically apply identifiable matches that meet the minimum score and lead.</p></div><span class="metadata-collapse-indicator" aria-hidden="true">⌄</span></summary>
+        <div class="metadata-collapsible-body">
+          <div class="metadata-auto-picker">
+            <div class="metadata-auto-picker-heading"><div><strong>Select movies for automatic scraping</strong><small id="metadataAutoSelectionSummary">0 movies selected</small></div><div class="metadata-auto-picker-actions"><button class="secondary-btn" type="button" id="metadataAutoSelectMissingBtn">Select visible missing IDs</button><button class="secondary-btn" type="button" id="metadataAutoCopyFolderSelectionBtn">Copy folder selection</button><button class="secondary-btn" type="button" id="metadataAutoClearSelectionBtn">Clear</button></div></div>
+            <label class="metadata-auto-filter"><span>Filter automatic-scrape movies</span><input type="search" id="metadataAutoFolderFilter" placeholder="Movie title or folder path…"></label>
+            <div class="metadata-auto-folder-list" id="metadataAutoFolderList"><div class="metadata-empty">Scan folders above to select movies.</div></div>
+          </div>
+          <div class="metadata-auto-policy"><label class="metadata-inline-check"><input type="checkbox" checked disabled><span>Skip folders with applied metadata or an existing ID for the selected provider</span></label><span>Minimum score 82% · minimum lead 10 percentage points · stricter settings also apply</span></div>
+          <div class="metadata-runbar"><div><strong id="metadataAutoJobMessage">Ready when you are.</strong><small id="metadataAutoJobDetails">Select movie folders above, then start automatic scraping. Only confident matches are applied; all others remain available for manual review.</small></div><button class="primary-btn" id="autoScrapeSelectedMetadataBtn" type="button" disabled>⚡ Auto-scrape selected folders</button></div>
+          <div class="metadata-progress-track" id="metadataAutoProgressTrack" hidden><div id="metadataAutoProgressFill"></div></div>
+        </div>
+      </details>
+    </section>
+
+    <section class="metadata-panel metadata-collapsible-panel custom-metadata-panel" id="customMetadataPanel">
+      <details class="metadata-collapsible" id="customMetadataCollapsible">
+        <summary class="metadata-collapsible-summary"><div><h2>Custom metadata</h2><p>Create or edit local movie and actor metadata without overwriting provider-scraped NFO data. Adult titles use a TPDB-style template; mainstream titles use a TMDB-style template.</p></div><span class="metadata-collapse-indicator" aria-hidden="true">⌄</span></summary>
+        <div class="metadata-collapsible-body">
+          <div class="metadata-toolbar custom-metadata-toolbar">
+            <label class="metadata-filter"><span>Find movie folder</span><input id="customMetadataFolderFilter" type="search" placeholder="Type a title or folder path…" autocomplete="off"></label>
+            <label class="metadata-scope-filter"><span>Movie folder</span><select id="customMetadataFolderSelect"><option value="">Scan folders first…</option></select></label>
+            <label><span>Metadata template</span><select id="customMetadataType"><option value="adult">Adult movie — TPDB-style</option><option value="mainstream">Mainstream movie — TMDB-style</option></select></label>
+            <button class="secondary-btn" type="button" id="loadCustomMetadataBtn">Load metadata</button>
+          </div>
+          <p class="metadata-small-note">Custom records are saved centrally in SceneHub's data directory, keyed by movie folder. Actor profiles are shared across movies to avoid duplicate data. Use an image field's file picker to upload a local JPG/PNG/WebP; images are stored centrally and linked here. Website links accept one entry per line as “Label | https://address”. “Provider/source URL” is the page where you verified data; it is a reference, not an API credential or local file path. Custom records do not modify original videos or overwrite movie.nfo.</p>
+          <details class="custom-provider-search-panel" id="customMetadataProviderSearchPanel">
+            <summary><span><strong>Search and import from additional metadata sources</strong><small>Search a provider, preview the match, then import into these editable custom fields.</small></span><span aria-hidden="true">⌄</span></summary>
+            <div class="custom-provider-search-toolbar">
+              <label><span>Source</span><select id="customMetadataSource"><option value="tpdb">TPDB</option><option value="tmdb">TMDB</option><option value="stashdb">StashDB</option><option value="iafd_manual">IAFD (manual search)</option></select></label>
+              <label><span>Search title or ID</span><input id="customMetadataSourceQuery" type="search" maxlength="200" placeholder="Title, IMDb URL, or tt1234567"></label>
+              <label><span>Year (optional)</span><input id="customMetadataSourceYear" type="number" min="1880" max="2100" placeholder="2024"></label>
+              <button class="secondary-btn" id="searchCustomMetadataSourceBtn" type="button">⌕ Search source</button>
+            </div>
+            <p class="metadata-small-note" id="customMetadataSourceMessage" aria-live="polite">Search the selected provider, then import a candidate into the editable custom fields.</p>
+            <div class="custom-provider-results" id="customMetadataSourceResults"></div>
+          </details>
+          <section class="custom-metadata-subpanel custom-cast-management">
+            <div class="metadata-panel-heading"><div><h3>Movie cast</h3><p>Fast workflow: already scraped in TPDB/TMDB → reuse the saved profile and enter only this movie’s optional role. New/unlisted actor → add the name and role; fill only details you know. Blank actor fields are fine. Reused profiles are linked by provider ID, not copied.</p></div></div>
+            <details class="custom-existing-actor-panel" id="customExistingActorPanel">
+              <summary><span><strong>Reuse an existing scraped actor profile</strong><small>Search your local actor cache first. No internet request is made.</small></span><span aria-hidden="true">⌄</span></summary>
+              <div class="custom-existing-actor-toolbar">
+                <label><span>Search actor name or provider ID</span><input id="customExistingActorQuery" type="search" maxlength="160" placeholder="e.g. Chloe Cherry or TPDB site ID" autocomplete="off"></label>
+                <label><span>Credited role (optional)</span><input id="customExistingActorRole" type="text" maxlength="160" placeholder="Character / credited role"></label>
+                <button class="secondary-btn" id="searchCustomExistingActorsBtn" type="button">Search saved profiles</button>
+              </div>
+              <p class="custom-existing-actor-status" id="customExistingActorStatus" aria-live="polite">Profiles already saved from TPDB/TMDB appear here. Choose one to link it to this movie.</p>
+              <div class="custom-existing-actor-results" id="customExistingActorResults"></div>
+            </details>
+            <label class="custom-bulk-actors"><span>Add multiple performers</span><textarea id="customActorBulkNames" rows="2" placeholder="One performer per line; optional role: Performer Name | Character / credited role"></textarea><small>One performer per line. Duplicate names are skipped; profiles are shared across movie folders.</small></label>
+            <div class="custom-actor-actions custom-bulk-actor-actions"><button class="secondary-btn" id="addCustomActorsBulkBtn" type="button">＋ Add performers to this movie</button></div>
+          </section>
+          <div class="custom-metadata-editor-grid">
+            <section class="custom-metadata-subpanel">
+              <div class="metadata-panel-heading"><div><h3>Movie fields</h3><p>Leave unknown values blank. Cast is managed in Movie cast above; avoid typing the same names here again.</p></div></div>
+              <div class="metadata-config-grid custom-metadata-fields" id="customMovieFields"></div>
+              <div class="custom-field-heading"><strong>Additional movie fields</strong><button class="secondary-btn" id="addCustomMovieFieldBtn" type="button">＋ Add custom field</button></div>
+              <div class="custom-field-list" id="customMovieExtraFields"></div>
+            </section>
+            <section class="custom-metadata-subpanel">
+              <div class="metadata-panel-heading"><div><h3>Actor profile fields</h3><p>Saved once per actor and shared across movies. Unknown details can stay blank; do not copy data into this panel for a reused TPDB/TMDB profile.</p></div></div>
+              <div class="custom-actor-tools">
+                <label><span>Actor profile linked to this movie</span><select id="customActorSelect"><option value="">Add an actor below…</option></select></label>
+                <label><span>Actor name</span><input id="customActorName" type="text" maxlength="160" placeholder="Enter canonical actor name"></label>
+                <label><span>Character / role (optional)</span><input id="customActorRole" type="text" maxlength="160" placeholder="Character or credited role"></label>
+                <div class="custom-actor-actions"><button class="secondary-btn" id="addCustomActorBtn" type="button">＋ Add / load actor</button><button class="secondary-btn" id="removeCustomActorBtn" type="button" disabled>Remove from movie</button></div>
+              </div>
+              <p class="custom-actor-reuse-status" id="customActorProfileReuseStatus" hidden></p>
+              <div class="metadata-config-grid custom-metadata-fields" id="customActorFields"><div class="metadata-empty">Choose or add an actor to edit their profile.</div></div>
+              <div class="custom-field-heading"><strong>Additional actor fields</strong><button class="secondary-btn" id="addCustomActorFieldBtn" type="button" disabled>＋ Add custom field</button></div>
+              <div class="custom-field-list" id="customActorExtraFields"></div>
+            </section>
+          </div>
+          <div class="metadata-runbar custom-metadata-savebar"><div><strong id="customMetadataStatus">Ready to edit custom metadata.</strong><small id="customMetadataDetails">Movie fields and actor profiles are stored centrally. Refreshing the page will not discard saved records.</small></div><button class="primary-btn" id="saveCustomMetadataBtn" type="button" disabled>✓ Save custom metadata</button></div>
+        </div>
+      </details>
+    </section>
+
+    <section class="metadata-panel metadata-collapsible-panel" id="metadataAppliedPanel" hidden>
+      <details class="metadata-collapsible" id="metadataAppliedCollapsible">
+        <summary class="metadata-collapsible-summary"><div><h2>Applied metadata movies</h2><p>Previously applied metadata is stored separately from pending review results. Refresh to reconcile status with the current library.</p></div><span class="metadata-collapse-indicator" aria-hidden="true">⌄</span></summary>
+        <div class="metadata-collapsible-body">
+          <div class="metadata-panel-heading metadata-inner-tools"><span class="metadata-inner-label" id="metadataAppliedSummary">0 movies applied</span><button class="secondary-btn" type="button" id="reloadAppliedMetadataBtn">↻ Refresh applied list</button></div>
+          <div class="metadata-applied-selection-toolbar">
+            <label class="metadata-inline-check"><input id="metadataAppliedSelectAll" type="checkbox"><span>Select all applied movies</span></label>
+            <span id="metadataAppliedSelectionCount">0 selected</span>
+            <label class="metadata-inline-check metadata-backup-optin"><input id="metadataKeepResetBackup" type="checkbox"><span>Keep a recovery backup before reset</span></label>
+            <button class="secondary-btn metadata-reset-selected-btn" id="resetSelectedMetadataBtn" type="button" disabled>Remove metadata from selected</button>
+            <button class="secondary-btn" id="clearAppliedMetadataSelectionBtn" type="button">Clear selection</button>
+          </div>
+          <div class="metadata-applied-list" id="metadataAppliedList"></div>
+        </div>
+      </details>
+    </section>
+    <footer class="app-footer"><span>SCENEHUB <span class="footer-version">METADATA SCRAPER 0.42.21</span></span><span>TPDB/TMDB scraper · Custom metadata · Review before write</span></footer>
+  </section>
+
+  <section class="metadata-view" id="enhancementView" hidden>
+    <header class="metadata-page-heading"><h1>Enhancement</h1></header>
+    <div class="enhancement-workbench">
+      <section class="metadata-panel enhancement-options" aria-label="Enhancement settings">
+        <div class="enhancement-source">
+          <button type="button" class="secondary-btn" id="enhancementChoose">Choose video</button>
+          <span id="enhancementFilename">No video selected</span>
+        </div>
+        <label><span>Preview engine</span><select id="enhancementEngine">
+          <option value="light">Live enhancement · Light</option>
+          <option value="balanced">Live enhancement · Balanced</option>
+          <option value="fsrcnn">FSRCNN-TensorFlow · FSRCNNX 2×</option>
+          <option value="anime4k">Anime4K · CNN 2×</option>
+          <option value="vsmlrt" disabled>vs-mlrt · RealESRGAN 2×</option>
+          <option value="rtx" disabled>NVIDIA RTX Video / Video4K · requires RTX</option>
+        </select></label>
+        <label><span>Start time (seconds)</span><input type="number" id="enhancementTimestamp" min="0" max="86400" step="0.1" value="0"></label>
+        <div class="enhancement-actions">
+          <button type="button" class="primary-btn" id="enhancementRender" disabled>Preview 5 seconds</button>
+          <button type="button" class="secondary-btn" id="enhancementCancel" hidden>Cancel</button>
+        </div>
+        <hr>
+        <label><span>Playback upscaler</span><select id="liveUpscaler" disabled>
+<option value="10">Off</option><option value="11">FSRCNNX 2x</option><option value="12">Anime4K CNN 2x</option><option value="13">vs-mlrt RealESRGAN 2x (slow)</option><option disabled value="14">NVIDIA RTX Video - requires RTX</option></select></label>
+<label><span>Live enhancement for movies and Shorts</span><select id="liveEnhancementSelect" disabled>
+          <option value="0">Off</option><option value="1">Light</option><option value="2">Balanced</option><option value="3">Vintage color - Gentle</option><option value="4">Vintage color - Faded film</option>
+        </select></label>
+        <p id="liveEnhancementStatus" role="status"></p>
+      </section>
+      <section class="metadata-panel enhancement-comparison" aria-label="Preview comparison">
+        <div class="enhancement-stage">
+          <p id="enhancementEmpty">Choose a video to compare its original and enhanced picture.</p>
+          <video id="enhancementVideo" controls muted playsinline preload="metadata" hidden></video>
+        </div>
+        <div class="enhancement-actions">
+          <button type="button" class="secondary-btn" id="enhancementOriginal" aria-pressed="true" disabled>Original</button>
+          <button type="button" class="secondary-btn" id="enhancementEnhanced" aria-pressed="false" disabled>Enhanced</button>
+        </div>
+        <p role="status" aria-live="polite" id="enhancementProgress"></p>
+      </section>
+    </div>
+  </section>
+  <section class="metadata-view preview-settings-view" id="previewSettingsView" hidden>
+    <header class="metadata-page-heading">
+      <div class="detail-kicker">PLAYBACK EXPERIENCE</div>
+      <h1>Settings &amp; performance</h1>
+      <p>Manage media folders, preview behavior, animation quality, background workloads and cache usage. Settings apply to this SceneHub server and are shared by connected browsers.</p>
+      <div class="metadata-root-label" id="previewSystemStatus">Checking FFmpeg availability…</div>
+    </header>
+
+    <button type="button" id="openSceneHubSettings" class="secondary-btn">Player settings</button>
+    <section class="metadata-panel scenehub-theme-panel" id="themeSettingsPanel">
+      <div class="metadata-panel-heading"><div><h2>Appearance &amp; skins</h2><p>Choose a layout skin (inspired by Kodi Omega &amp; Jellyfin themes) and a color palette for this browser. Every library feature remains available in every skin. Selections are stored locally in this browser.</p></div><span class="metadata-status-pill">Personalization</span></div>
+      <div class="skin-settings-section">
+        <div class="skin-settings-grid" id="skinSettingsGrid" role="radiogroup" aria-label="Layout skin presets"></div>
+      </div>
+      <div class="metadata-config-grid preview-settings-grid">
+        <label><span>Color palette</span><select id="themeSelect"><option value="cinema">Cinema Red · Classic</option><option value="midnight-blue">Midnight Blue</option><option value="oled-black">OLED Black</option><option value="warm-amber">Warm Amber</option><option value="forest">Forest Green</option><option value="lavender">Lavender Dusk</option><option value="aeon-gold">Aeon Gold · Marquee</option><option value="catppuccin-mocha">Catppuccin Mocha</option><option value="glass-prism">GlassFin Prism Cyan</option><option value="light">Light Studio</option><option value="high-contrast">High Contrast</option></select><small>Installed declarative theme plugins may add more choices. This does not change movie files or metadata.</small></label>
+      </div>
+      <div class="metadata-config-actions"><span class="metadata-small-note" id="themeStatus">Theme ready.</span><button class="secondary-btn" id="resetThemeBtn" type="button">Reset to Cinema Red</button></div>
+    </section>
+
+    <section class="metadata-panel" id="desktopResourceSettings" aria-labelledby="desktopResourcesHeading">
+      <div class="metadata-panel-heading">
+        <div><h2 id="desktopResourcesHeading">Desktop resource usage</h2><p id="desktopResourceRecommendation"></p></div>
+      </div>
+      <div class="metadata-config-grid preview-settings-grid">
+        <label><span>Playback cache RAM per decoder</span><select id="desktopCacheMemory"><option value="256">256 MiB</option><option value="512">512 MiB (recommended)</option><option value="768">768 MiB</option><option value="1024">1024 MiB</option></select><small>Limits the media packet cache. Decoder and rendering memory are separate.</small></label>
+        <label><span>Buffer ahead</span><select id="desktopCacheForward"></select></label>
+        <label><span>Buffer behind</span><select id="desktopCacheBackward"></select></label>
+        <label><span>Video decoding (movies and episodes)</span><select id="desktopDecodeMode"><option value="auto-safe">Hardware when supported (recommended)</option><option value="no">Software (CPU) for troubleshooting</option></select><small>Applies when the next video opens. Shorts use automatic decoding.</small></label>
+      </div>
+      <div class="metadata-config-actions"><button class="primary-btn" type="button" id="desktopApplyResources">Apply playback settings</button><span id="desktopResourcesStatus" role="status"></span></div>
+      <p class="metadata-small-note" id="desktopDecoderStatus"></p>
+    </section>
+
+    <section class="metadata-panel playback-engine-settings-panel" id="playbackEngineSettingsPanel">
+      <div class="metadata-panel-heading"><div><h2>Playback engine</h2><p>Auto chooses in-page playback for conservative browser-compatible media and a bounded MPV window for less-compatible codecs, high bit depth or HDR candidates. Browser and MPV remain available as manual overrides. Settings apply to new playback sessions.</p></div><span class="metadata-status-pill">Native playback</span></div>
+      <div class="metadata-config-grid preview-settings-grid playback-engine-settings-grid">
+        <section id="bulkGeneratedPromos" aria-label="Bulk trailer and teaser generation"></section>
+        <label><span>Shorts transition mode</span><select id="shortsTransitionMode">
+          <option value="0">Single player · lowest resource use</option>
+          <option value="1">One standby player · recommended</option>
+          <option value="2">Two standby players · prepare both directions</option>
+        </select><small>Standby preloads lightweight H.264 clips.</small></label>
+        <label><span>Default playback engine</span><select id="settingsPlaybackEngineSelect"><option value="auto">Auto · Choose the best engine</option><option value="browser">Browser · In-page playback</option><option value="mpv">MPV · Windowed native playback</option></select><small>Auto uses media metadata to choose between the in-page browser player and MPV. You can override it for future sessions. Normal MPV playback is not full-screen; Shorts use a portrait window.</small></label>
+        <div class="playback-engine-setting-status" role="status" aria-live="polite"><strong id="settingsPlaybackEngineStatus">Checking active playback engine…</strong><p id="settingsPlaybackEngineHelp">The setting is shared by users on this server. Only an administrator can change it.</p></div>
+      </div>
+    </section>
+
+    <section class="metadata-panel shorts-settings-panel" id="shortsSettingsPanel">
+      <div class="metadata-panel-heading"><div><h2>Shorts / Reels defaults</h2><p>Configure the feed here; the Shorts page keeps the current-clip quality selector, Refresh feed, Up next, and playback controls. Each clip starts Original; Smooth quality must be selected manually for that clip.</p></div><span class="metadata-status-pill">Short-form playback</span></div>
+      <div class="metadata-config-grid preview-settings-grid shorts-settings-form-grid">
+        <label><span>Plays before Auto Next</span><input id="shortsAdvancePlays" type="number" min="1" step="1" value="1" required></label>
+        <label><span>Feed type</span><select id="shortsMode"><option value="auto">Auto-generated random excerpts</option><option value="library_auto">Auto generate random excerpts from custom library scenes</option><option value="position">Position clips from a custom library</option></select><small>Choose generated excerpts or saved position clips.</small></label>
+        <label id="shortsDurationWrap"><span>Generated feed duration</span><select id="shortsTotalDuration"><option value="300">5 minutes</option><option value="600">10 minutes</option><option value="1200">20 minutes</option><option value="1800" selected>30 minutes maximum</option></select><small>Maximum combined duration for an auto-generated feed.</small></label>
+        <label id="shortsMinClipWrap"><span>Random excerpt minimum (seconds)</span><input id="shortsMinClipSeconds" type="number" min="3" max="180" step="1" value="10"><small>Shortest generated excerpt; minimum 3 seconds.</small></label>
+        <label id="shortsMaxClipWrap"><span>Random excerpt maximum (seconds)</span><input id="shortsMaxClipSeconds" type="number" min="3" max="180" step="1" value="15"><small>Longest generated excerpt; maximum 180 seconds.</small></label>
+        <label id="shortsQualityWrap"><span>Playback quality</span><small>Every Shorts/Reels clip starts in Original (no transcode). To transcode a specific clip, select Smooth 720p, 480p or 360p from the Current clip quality control on the Shorts page. This choice applies only to that clip; other clips remain Original.</small></label>
+        <label id="shortsLibraryWrap" hidden><span id="shortsLibraryLabel">Custom library</span><select id="shortsLibrarySelect"><option value="">Choose a custom library…</option></select><small id="shortsLibraryHelp">Choose a library as the source for this feed.</small></label>
+        <label id="shortsShuffleWrap" hidden class="metadata-inline-check"><input id="shortsShufflePositionClips" type="checkbox" checked><span>Randomize position-clip order</span></label>
+        <label id="shortsPlayPositionClipsCompleteWrap" hidden class="metadata-inline-check"><input id="shortsPlayPositionClipsComplete" type="checkbox" checked><span>Play each saved position clip completely</span><small>When enabled, play its full saved start-to-end range and automatically advance at the end.</small></label>
+      </div>
+      <p class="metadata-small-note" id="shortsSettingsStatus" aria-live="polite">Settings are stored locally in this browser.</p>
+    </section>
+
+    <section class="metadata-panel remote-access-panel" id="remoteAccessPanel">
+      <h2>Watch on Android</h2>
+      <p>Close the desktop app and run <strong>Start Media Server.bat</strong>. Choose your home network or Tailscale. Start the server, then scan the QR code and sign in with your PC account.</p>
+      <p class="metadata-small-note">For private access away from home, pair with the Tailscale address before leaving. Keep both devices connected to Tailscale. Leave the PC awake and avoid public port forwarding.</p>
+    </section>
+
+    <section class="metadata-panel media-roots-panel" id="mediaRootsPanel">
+      <div class="metadata-panel-heading"><div><h2>Library roots</h2><p>Add one or more folders on the PC running SceneHub. Use Scan beside a root to index only that folder, or enter a nested folder path for a focused scan. Media files remain in place.</p></div><span class="metadata-status-pill" id="mediaRootsCountPill">0 roots</span></div>
+      <div class="media-root-add-row">
+        <label><span>Folder path on the SceneHub PC</span><input id="mediaRootPathInput" type="text" spellcheck="false" autocomplete="off" placeholder="D:\Media\Movies" maxlength="1000"></label>
+        <div class="media-root-input-actions"><button type="button" class="secondary-btn" id="scanMediaRootPathBtn">▶ Scan this path</button><button type="button" class="primary-btn" id="addMediaRootBtn">＋ Add folder</button></div>
+      </div>
+      <div class="media-roots-list" id="mediaRootsList" aria-live="polite"><div class="metadata-empty">Loading configured folders…</div></div>
+      <p class="metadata-small-note" id="mediaRootsMessage" aria-live="polite">Each root has its own Scan button; scan only that folder or enter a nested movie folder path to index just that subtree. Removing a root preserves indexed records and watch history.</p>
+      <div class="media-root-scan-status" id="mediaRootScanStatus" hidden role="status" aria-live="polite" data-state="complete">
+        <div class="media-root-scan-status-line"><span class="media-root-scan-led" aria-hidden="true"></span><strong id="mediaRootScanTitle">Library scan status</strong><span id="mediaRootScanCounter">Ready</span></div>
+        <div class="media-root-scan-progress" id="mediaRootScanProgressTrack" role="progressbar" aria-label="Library scan progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="mediaRootScanProgressFill"></span></div>
+        <small id="mediaRootScanDetail">Scans index video files without copying or moving them.</small>
+      </div>
+    </section>
+
+    <section class="metadata-panel movie-poster-panel" id="moviePosterPanel">
+      <div class="metadata-panel-heading"><div><h2>Movie card posters</h2><p>TPDB/TMDB or local NFO artwork always wins. When artwork is missing, generate a portrait poster using one random ordinary scene from that movie. These settings are separate from scene-row posters.</p></div><span class="metadata-status-pill" id="moviePosterCachePill">2-frame default</span></div>
+      <div class="metadata-config-grid preview-settings-grid">
+        <label><span>Default generated movie-poster layout</span><select id="moviePosterFramesInput"><option value="1">1 frame</option><option value="2" selected>2 frames — recommended</option><option value="3">3 frames</option><option value="4">4 frames</option></select><small>Applies only to generated movie-card posters. This default saves automatically; each movie can use its own frame count in the detail view.</small></label>
+        <label><span>Movie poster cache limit</span><select id="moviePosterCacheInput"><option value="64">64 MB</option><option value="128">128 MB</option><option value="256">256 MB</option><option value="512" selected>512 MB — recommended</option><option value="1024">1 GB</option><option value="2048">2 GB</option><option value="4096">4 GB</option><option value="8192">8 GB</option></select><small>Generated movie posters use a separate cache; oldest generated posters are pruned automatically above this limit.</small></label>
+      </div>
+      <div class="metadata-runbar"><div><strong id="moviePosterBulkStatus">Movie poster generation is idle.</strong><small id="moviePosterBulkDetails">Only movies without scraped/local poster artwork are generated; existing cache entries are reused.</small></div><button class="primary-btn" id="generateAllMoviePostersBtn" type="button">▧ Generate missing movie posters</button></div>
+      <div class="metadata-progress-track" id="moviePosterBulkTrack" hidden><div id="moviePosterBulkFill"></div></div>
+      <div class="metadata-config-actions"><span class="metadata-small-note" id="moviePosterBulkMessage" aria-live="polite">Movie-poster cache is separate from scene-poster cache.</span><button class="secondary-btn" id="cancelMoviePosterBulkBtn" type="button" hidden>Cancel movie posters</button><button class="secondary-btn" id="clearMoviePosterCacheBtn" type="button">Clear movie poster cache</button><span class="metadata-small-note" id="moviePosterCacheSummary" aria-live="polite"></span></div>
+    </section>
+
+    <section class="metadata-panel scene-poster-panel" id="scenePosterPanel">
+      <div class="metadata-panel-heading"><div><h2>Scene posters</h2><p>Each 2–4-frame poster is a portrait collage for movie cards. Scene rows also receive a lightweight landscape montage that visibly uses the selected frame count. TPDB/TMDB/NFO artwork remains the movie-card priority.</p></div><span class="metadata-status-pill" id="scenePosterCachePill">2-frame default</span></div>
+      <div class="metadata-config-grid preview-settings-grid">
+        <label><span>Default scene poster layout</span><select id="scenePosterFramesInput"><option value="1">1 frame — direct extraction</option><option value="2" selected>2 frames — recommended</option><option value="3">3 frames — vertical stack</option><option value="4">4 frames — vertical stack</option></select><small>Changing the default saves automatically. Movie-card posters use full-bleed mosaics; scene rows use large split panels, not thin strips. Old layouts are versioned separately and rebuilt on demand.</small></label>
+        <label><span>Scene collage composition</span><select id="scenePosterLayoutInput"><option value="mosaic" selected>Large mosaic panels — recommended</option><option value="zoom-stack">Zoomed full-width panels stacked vertically</option></select><small>Mosaic uses a balanced tile layout. Zoomed stack fills the entire poster with full-width frame panels; panel edges are intentionally cropped to avoid inset images or blurred borders.</small></label>
+        <label><span>Scene poster cache limit</span><select id="scenePosterCacheInput"><option value="128">128 MB</option><option value="256">256 MB</option><option value="512">512 MB</option><option value="1024" selected>1 GB — recommended</option><option value="2048">2 GB</option><option value="4096">4 GB</option><option value="8192">8 GB</option></select><small>Oldest generated scene posters are removed when this hard limit is exceeded. Source videos and scraped artwork are never deleted.</small></label>
+      </div>
+      <div class="metadata-runbar"><div><strong id="scenePosterBulkStatus">No scene poster generation running.</strong><small id="scenePosterBulkDetails">Generate full-bleed portrait mosaics and matching landscape montages. Layout versions are isolated so old strip-style images are not reused.</small></div><button class="primary-btn" id="generateAllScenePostersBtn" type="button">▧ Generate posters for all scenes</button></div>
+      <div class="metadata-progress-track" id="scenePosterBulkTrack" hidden><div id="scenePosterBulkFill"></div></div>
+      <div class="metadata-config-actions"><span class="metadata-small-note" id="scenePosterBulkMessage" aria-live="polite">Default layout: two random frames per scene.</span><button class="secondary-btn" id="cancelScenePosterBulkBtn" type="button" hidden>Cancel bulk generation</button><button class="secondary-btn" id="clearScenePosterCacheBtn" type="button">Clear generated scene posters</button><span class="metadata-small-note" id="scenePosterCacheSummary" aria-live="polite"></span></div>
+    </section>
+
+    <section class="metadata-panel">
+      <div class="metadata-panel-heading"><div><h2>Animation and smoothness</h2><p>More timeline samples show more distinct moments from the scene. Higher output FPS makes playback cadence smoother, while longer animations take more time to build and occupy more cache space.</p></div><span class="metadata-status-pill" id="previewProfilePill">Recommended profile</span></div>
+      <div class="metadata-config-grid preview-settings-grid">
+        <label><span>Animation duration</span><select id="previewDurationInput"><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="7">7 seconds</option><option value="10">10 seconds</option></select><small>Length of each looping MP4 preview. Five seconds is a good balance.</small></label>
+        <label><span>Timeline samples</span><select id="previewSamplesInput"><option value="8">8 — fastest build</option><option value="12">12 — light</option><option value="16">16 — balanced</option><option value="20">20 — smoother</option><option value="25">25 — smooth</option><option value="30">30 — smooth</option><option value="35">35 — very smooth</option><option value="40">40 — smoothest / recommended</option></select><small>Number of source frames sampled evenly across the scene, from near the start to near the end. More samples smooth out the timeline but take longer to build.</small></label>
+        <label><span>Encoded playback FPS</span><select id="previewFpsInput"><option value="6">6 FPS — lower load</option><option value="8">8 FPS — balanced</option><option value="10">10 FPS — recommended</option><option value="12">12 FPS — smoother cadence</option><option value="15">15 FPS — highest</option></select><small>Output frame rate. Raising FPS cannot create extra unique source moments beyond the sample count.</small></label>
+        <label><span>Preview width</span><select id="previewWidthInput"><option value="160">160 px — smallest</option><option value="240">240 px</option><option value="320">320 px — recommended</option><option value="400">400 px</option><option value="480">480 px — sharpest</option></select><small>Higher width improves detail but uses more disk space and encode time.</small></label>
+        <label><span>Bitrate limit</span><select id="previewBitrateInput"><option value="120">120 kbps — smallest</option><option value="200">200 kbps</option><option value="350">350 kbps — recommended</option><option value="500">500 kbps</option><option value="750">750 kbps</option><option value="1000">1000 kbps — highest</option></select><small>Upper bitrate cap for the H.264 preview MP4.</small></label>
+        <label><span>H.264 quality (CRF)</span><input id="previewCrfInput" type="number" min="18" max="35" step="1" value="26"><small>Lower CRF means higher visual quality and larger files. Try 23–26 first.</small></label>
+        <label><span>Encoder preset</span><select id="previewPresetInput"><option value="ultrafast">Ultrafast — lowest CPU load</option><option value="superfast">Superfast — balanced</option><option value="veryfast">Veryfast — more compression efficiency</option></select><small>On your older CPU, start with Ultrafast. Other presets can take longer per preview.</small></label>
+        <label><span>Hover start delay</span><select id="previewHoverDelayInput"><option value="0">0 ms — immediate</option><option value="100">100 ms</option><option value="180">180 ms — recommended</option><option value="250">250 ms</option><option value="400">400 ms</option><option value="600">600 ms</option></select><small>A short delay avoids creating previews when you quickly move across many cards.</small></label>
+        <label><span>Slow-seek fallback budget</span><select id="previewFallbackInput"><option value="4">4 seconds — fastest fallback</option><option value="8">8 seconds</option><option value="12">12 seconds — recommended</option><option value="20">20 seconds</option><option value="30">30 seconds — stubborn files</option></select><small>Only used for failed timeline seeks. Increase it if certain files show choppy/repeated frames or need accurate seeking.</small></label>
+      </div>
+      <div class="metadata-config-actions"><button class="primary-btn" id="savePreviewSettingsBtn" type="button">Save preview settings</button><button class="secondary-btn" id="recommendedPreviewSettingsBtn" type="button">Restore recommended values</button><span class="metadata-small-note" id="previewSettingsMessage" aria-live="polite"></span></div>
+    </section>
+
+    <section class="metadata-panel">
+      <div class="metadata-panel-heading"><div><h2>Fast on-demand hover previews</h2><p>Used only when you hover a card whose durable preview has not been preloaded. These small files are stored in a separate temporary session folder and deleted when the tab closes, you sign out, or SceneHub restarts. Bulk-preload settings below do not affect this profile.</p></div><span class="metadata-status-pill">Temporary cache</span></div>
+      <div class="metadata-config-grid preview-settings-grid">
+        <label><span>On-demand timeline samples</span><select id="previewOnDemandSamplesInput"><option value="8">8 — fastest (recommended)</option><option value="10">10 — balanced</option><option value="12">12 — smoother</option><option value="16">16 — slowest build</option></select><small>Fewer samples generate more quickly but make the preview less detailed in motion.</small></label>
+        <label><span>On-demand playback FPS</span><select id="previewOnDemandFpsInput"><option value="6">6 FPS</option><option value="8">8 FPS — recommended</option><option value="10">10 FPS</option><option value="12">12 FPS</option></select><small>Controls animation cadence, independently of durable cached previews.</small></label>
+        <label><span>On-demand width</span><select id="previewOnDemandWidthInput"><option value="160">160 px</option><option value="200">200 px</option><option value="240">240 px — recommended</option><option value="320">320 px</option></select><small>Small widths reduce encoding time and disk reads for cards.</small></label>
+        <label><span>On-demand duration</span><select id="previewOnDemandDurationInput"><option value="3">3 seconds — fastest</option><option value="5">5 seconds — recommended</option><option value="8">8 seconds</option></select><small>Temporary preview length; does not change the durable/bulk preview duration.</small></label>
+        <label><span>On-demand bitrate</span><select id="previewOnDemandBitrateInput"><option value="120">120 kbps</option><option value="220">220 kbps — recommended</option><option value="350">350 kbps</option><option value="500">500 kbps</option></select><small>Higher bitrate improves detail but can increase read and encode work.</small></label>
+        <label><span>On-demand CRF</span><input id="previewOnDemandCrfInput" type="number" min="20" max="35" step="1" value="30"><small>Higher CRF means smaller files and lower image quality; 28–32 is a good speed-first range.</small></label>
+        <label><span>On-demand fallback budget</span><select id="previewOnDemandFallbackInput"><option value="2">2 seconds — fastest</option><option value="4">4 seconds — recommended</option><option value="6">6 seconds</option><option value="10">10 seconds — difficult sources</option></select><small>Only used when fast timestamp seeks fail. A larger budget can delay a card's preview.</small></label>
+      </div>
+    </section>
+
+    <section class="metadata-panel">
+      <div class="metadata-panel-heading"><div><h2>Background CPU and preview storage</h2></div></div>
+      <div class="metadata-config-grid preview-settings-grid">
+        <label><span>Concurrent CPU preview jobs</span><select id="previewConcurrencyInput"><option value="1">1 job — recommended for this PC</option><option value="2">2 jobs — for batch work while playback is idle</option></select><small>More jobs can speed up first-time previews, but may slow browsing or video playback.</small></label>
+        <label><span>Preview cache limit</span><select id="previewCacheInput"><option value="256">256 MB</option><option value="512">512 MB</option><option value="1024">1 GB — recommended</option><option value="2048">2 GB</option><option value="4096">4 GB</option><option value="8192">8 GB</option></select><small>Oldest cached previews are removed when the cache goes over this limit.</small></label>
+      </div>
+      <div class="metadata-selection-summary"><span id="previewCacheSummary">Cache size will appear here.</span><span id="previewCacheProfileSummary">Cache profile: not loaded</span></div>
+      <div class="metadata-config-actions"><button class="secondary-btn" id="clearPreviewCacheBtn" type="button">Clear all cached previews</button><small>Clearing cache deletes only generated preview MP4s, not movies, thumbnails, metadata, or watch history. Previews regenerate on hover.</small></div>
+    </section>
+    <section class="metadata-panel">
+      <div class="metadata-panel-heading"><div><h2>Preview behavior and bulk preload</h2><p>Choose one preview behavior globally. Bulk preload builds cached previews in a movie-balanced random order and reports cache pressure.</p></div></div>
+      <div class="metadata-config-grid preview-settings-grid">
+        <label><span>Card preview behavior</span><select id="previewBehaviorInput"><option value="hover">Hover animation previews</option><option value="continue">Continue/resume inline on hover</option><option value="off">Off — no automatic hover playback</option></select><small>Movie cards play a trailer first, then a teaser when available. Without either, Hover animation previews a scene; Continue/resume plays a scene from its saved position. Continue Watching cards always resume inline on hover, regardless of this setting. Previews are muted by default.</small></label>
+        <label><span>Bulk preload percentage</span><select id="previewPreloadPercent"><option value="10">10% of scenes</option><option value="25">25% of scenes</option><option value="50" selected>50% of scenes</option><option value="60">60% of scenes</option><option value="75">75% of scenes</option><option value="100">100% of scenes</option></select><small>One randomly selected scene per movie is prioritized before moving to another movie; later passes select more scenes where available.</small></label>
+      </div>
+      <div class="metadata-runbar"><div><strong id="previewPreloadStatus">No bulk preload running.</strong><small id="previewPreloadDetails">Cached previews are skipped. The job runs in the background and is throttled to protect playback.</small></div><button class="primary-btn" id="startPreviewPreloadBtn" type="button">⇩ Load previews</button></div>
+      <div class="metadata-progress-track" id="previewPreloadTrack" hidden><div id="previewPreloadFill"></div></div>
+      <p class="metadata-small-note" id="previewPreloadWarning" aria-live="polite"></p>
+    </section>
+
+    <footer class="app-footer"><span>SCENEHUB <span class="footer-version">SETTINGS 0.42.21</span></span><span>Bulk and on-demand preview settings are separate.</span></footer>
+  </section>
+
+  <div class="modal-backdrop" id="detailModal" hidden>
+    <section class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <button class="close-btn detail-close" data-close="detailModal" aria-label="Close details">×</button>
+      <div class="detail-backdrop" id="detailBackdrop"></div><div class="detail-scrim"></div>
+      <div class="detail-content">
+        <img id="m08MoviePoster" class="m08-movie-detail-poster" alt="" hidden>
+        <div class="detail-kicker">MOVIE COLLECTION</div><h2 id="detailTitle">Movie title</h2><div class="detail-meta" id="detailMeta"></div>
+        <button class="secondary-btn" id="detailEditBtn" type="button" aria-label="Edit movie" aria-expanded="false" hidden>✎</button>
+        <p id="detailPlot" class="detail-plot is-collapsed"></p><button type="button" class="detail-plot-toggle" id="detailPlotToggle" hidden aria-expanded="false">See more</button><div class="cast-line" id="detailCast"></div>
+        <section class="detail-custom-metadata" id="detailCustomMetadata" hidden><div class="detail-custom-metadata-heading"><h3>Custom metadata</h3><span id="detailCustomMetadataType"></span></div><div class="detail-custom-artwork" id="detailCustomArtwork" hidden></div><div class="detail-custom-metadata-grid" id="detailCustomMetadataFields"></div></section>
+        <div class="detail-actions"><button class="primary-btn" id="detailFirstBtn">Watch</button><button class="secondary-btn" id="detailRandomBtn">Random scene</button><button type="button" class="secondary-btn" id="detailFavouriteBtn" aria-pressed="false">Save to favourites</button><label class="detail-poster-frame-choice" id="detailPosterFramesChoice" hidden><span>Scene frames</span><select id="detailPosterFramesInput" aria-label="Poster frame count for scene posters"><option value="1">1 frame</option><option value="2" selected>2 frames</option><option value="3">3 frames</option><option value="4">4 frames</option></select></label><button class="secondary-btn" id="detailGeneratePostersBtn" type="button" hidden>▧ &nbsp; Generate scene posters</button><label class="detail-poster-frame-choice" id="detailMoviePosterFramesChoice" hidden><span>Movie poster</span><select id="detailMoviePosterFramesInput" aria-label="Frame count for this movie poster"><option value="1">1 frame</option><option value="2" selected>2 frames</option><option value="3">3 frames</option><option value="4">4 frames</option></select></label><button class="secondary-btn" id="detailGenerateMoviePosterBtn" type="button" hidden>▧ &nbsp; Generate movie poster</button><button class="secondary-btn promo-play-btn" id="detailTeaserBtn" type="button" hidden>▶ &nbsp; Play teaser</button><button class="secondary-btn promo-play-btn" id="detailTrailerBtn" type="button" hidden>▶ &nbsp; Play trailer</button></div>
+        <div class="scene-section-heading"><h3>Scenes <span id="detailSceneCount"></span></h3><button class="secondary-btn scene-refresh-btn" id="refreshMovieDetailBtn" type="button" title="Rescan this movie folder and reload its scenes, NFO metadata and artwork">↻ Refresh movie folder</button></div>
+        <div class="scene-list" id="detailSceneList"></div>
+        <section id="movieGeneratedPromos" aria-label="Movie trailer and teaser generation"></section>
+      </div>
+    </section>
+  </div>
+
+  <div class="player-overlay" id="playerOverlay" hidden>
+    <div class="player-stage" id="playerStage" title="Keyboard shortcuts: Left / Right seek 5 seconds · H hide/show controls · T toggle subtitles · Space or K play/pause">
+      <video id="videoPlayer" class="player-video-deck is-active" playsinline preload="metadata"></video>
+      <video id="videoPlayerSecondary" class="player-video-deck" playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+      <div id="playerLiveSubtitleOverlay" class="player-live-subtitle-overlay" hidden aria-live="polite" aria-atomic="true"></div>
+      <div id="playerSeekFeedback" class="player-seek-feedback" hidden aria-live="polite" aria-atomic="true"></div>
+      <div class="player-top-gradient"></div><div class="player-bottom-gradient"></div>
+      <button type="button" class="skip-intro-overlay" id="skipIntroBtn" title="Skip intro" aria-label="Skip intro" hidden>Skip Intro</button>
+      <div class="player-topline player-chrome"><button class="player-back" id="playerBack" title="Back to library" aria-label="Back to library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h12"/></svg><span>Back to library</span></button><div class="now-playing"><span id="playerMovieTitle">Movie title</span><span class="now-divider">/</span><span id="playerSceneTitle">Scene title</span></div><div class="player-top-actions"><button class="player-mini-btn" id="playerRandomTop" title="Random scene" aria-label="Random scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 20 4M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button><button class="player-mini-btn" id="playerClose" title="Close player" aria-label="Close player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div>
+      <div class="center-play" id="centerPlay"><button aria-label="Play or pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7z"/></svg></button></div>
+      <div class="player-controls player-chrome" id="playerControls">
+        <div class="timeline-row"><span id="timeCurrent">00:00</span><input type="range" id="seekBar" min="0" max="1000" value="0" aria-label="Seek video"><span id="timeDuration">00:00</span></div><div class="position-timeline" id="positionTimeline" hidden aria-label="Saved position timestamps"></div>
+        <div class="control-row">
+          <div class="control-group"><button class="control-btn player-icon-control" id="previousBtn" title="Previous scene" aria-label="Previous scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button><button class="control-btn player-icon-control play-pause-btn" id="playPauseBtn" title="Pause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button><button class="control-btn player-icon-control" id="nextBtn" title="Next scene" aria-label="Next scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button><button class="control-btn player-icon-control" id="playerRandomBtn" title="Random scene" aria-label="Random scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 20 4M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button><div class="volume-group"><button class="control-btn player-icon-control" id="muteBtn" title="Mute" aria-label="Mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4zM17 9a5 5 0 0 1 0 6M19.5 6.5a9 9 0 0 1 0 11"/></svg></button><input type="range" id="volumeBar" min="0" max="1" step="0.05" value="1" aria-label="Volume"></div></div>
+          <div class="control-group right-controls"><select id="qualitySelect" class="quality-select" aria-label="Playback quality" title="Original is the default; transcode only if you choose or automatic compatibility fallback is triggered"><option value="direct" selected>Original (no transcode)</option><option value="auto">Auto (original first)</option><option value="1080p">1080p</option><option value="720p">720p</option><option value="480p">480p</option><option value="360p">360p</option><option value="240p">240p</option></select><div class="player-bonus-control"><button type="button" class="control-btn scene-toggle player-bonus-btn" id="playerBonusBtn" title="Play bonus content" aria-label="Play bonus content" aria-haspopup="true" aria-expanded="false" aria-controls="playerBonusMenu" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v14H3zM7 3v4M17 3v4M3 11h18M10 15l5 3-5 3z"/></svg><span>Bonus content</span></button><div class="player-bonus-menu" id="playerBonusMenu" role="menu" aria-label="Bonus content" hidden></div></div><button class="control-btn scene-toggle chapter-control" id="previousChapterBtn" title="Previous chapter" aria-label="Previous chapter" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5l-10 7 10 7z"/></svg></button><button class="control-btn scene-toggle chapter-control" id="nextChapterBtn" title="Next chapter" aria-label="Next chapter" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button><button class="control-btn scene-toggle favourite-player-btn" id="playerFavouriteBtn" title="Add this scene to favourites" aria-label="Add this scene to favourites" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.6c0 5.2-8.8 10.4-8.8 10.4S3.2 13.8 3.2 8.6A4.6 4.6 0 0 1 12 6.4a4.6 4.6 0 0 1 8.8 2.2z"/></svg><span>Favourite</span></button><button class="control-btn scene-toggle" id="positionToggle" title="Mark timestamps with saved position images (P)" aria-label="Positions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="9" r="2.2"/></svg><span>Positions</span></button><button class="control-btn scene-toggle" id="sceneToggle" title="Show movie story / synopsis" aria-label="Story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5c3.7-.8 6.7-.1 9 2.1v12c-2.3-2.2-5.3-2.9-9-2.1zM21 5.5c-3.7-.8-6.7-.1-9 2.1v12c2.3-2.2 5.3-2.9 9-2.1z"/></svg><span>Story</span></button><button class="control-btn scene-toggle" id="playerToolsBtn" title="Player settings" aria-label="Player settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 0 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2A1.7 1.7 0 0 0 5.4 7l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2v-.2a1.7 1.7 0 0 1 3.4 0v.2A1.7 1.7 0 0 0 17 4.6l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 1.7z"/></svg><span>Tools</span></button><button class="control-btn scene-toggle" id="playerQueueToggle" title="Show playback queue" aria-label="Queue" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Queue</span></button><button class="control-btn scene-toggle" id="castToggle" title="Cast and actor filmography (C)" aria-label="Cast"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20a4 4 0 0 1 4-4M4 14a10 10 0 0 1 10 10M4 8a16 16 0 0 1 16 16"/><circle cx="18" cy="6" r="3"/><path d="M12 2h9v5"/></svg><span>Cast</span></button><button class="control-btn player-icon-control" id="fullscreenBtn" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button></div>
+        </div>
+      </div>
+      <aside class="scene-drawer" id="sceneDrawer" aria-label="Scene information, positions and playback queue" hidden>
+        <div id="standardDrawerContent">
+          <div class="drawer-header"><div><span class="drawer-kicker">NOW PLAYING</span><h3 id="drawerMovieTitle">Scenes</h3></div><button class="drawer-close" id="drawerClose" aria-label="Close scene list">×</button></div>
+          <div class="drawer-current"><span class="playing-bars"><i></i><i></i><i></i></span><div><small>CURRENT SCENE</small><strong id="drawerCurrentScene">—</strong></div></div>
+          <div class="drawer-scene-list" id="drawerSceneList"></div>
+        </div>
+        <section class="position-drawer-content" data-view="catalog" id="positionDrawerContent" hidden aria-label="Position timestamp editor">
+          <div class="drawer-header position-drawer-header"><div><span class="drawer-kicker">TIMESTAMP BOOKMARKS</span><h3>Positions &amp; moments</h3></div><button class="drawer-close" id="positionDrawerClose" aria-label="Close positions">×</button></div>
+          <nav id="momentViews" aria-label="Positions and moments">
+            <button type="button" data-moment-view="catalog" aria-pressed="true">Positions</button>
+            <button type="button" data-moment-view="moments" aria-pressed="false">This scene <span id="sceneMarkCount">0</span></button>
+            <button type="button" data-moment-view="manage" aria-pressed="false">Manage</button>
+          </nav>
+          <div class="position-now-bar"><div><small>CAPTURE AT</small><strong id="positionCurrentTime">00:00</strong></div><span id="positionCurrentSceneName">Current scene</span><button type="button" class="secondary-btn" id="positionRefreshBtn">↻ Refresh</button></div>
+          <details class="position-collapsible" id="positionCatalogDisclosure" open>
+            <summary><strong>Position catalog</strong><small id="positionCatalogSummary">Search, select a specific image variant and mark the current time.</small></summary>
+            <div class="position-collapsible-content">
+              <div class="position-search-row"><input id="positionCatalogSearch" type="search" placeholder="Search positions, tags or #ID" aria-label="Search positions"><select id="positionCatalogFilter" aria-label="Filter position catalog"><option value="all">All positions</option><option value="used">Mapped</option><option value="unused">Unmapped</option></select></div>
+              <div id="positionRelatedBar" hidden><button type="button" id="clearPositionRelated">← Back</button><strong></strong></div>
+              <div class="position-tool-row"><button type="button" class="secondary-btn" id="positionManageToggle">＋ Add position</button><label class="secondary-btn position-import-label">Import catalog ZIP<input id="positionImportInput" type="file" accept=".zip,application/zip" hidden></label><a class="secondary-btn" href="/api/positions/catalog/export" download="scenehub-position-catalog.zip">Export / backup ZIP</a><button type="button" class="secondary-btn" id="positionFragmentPreviewToggle" aria-pressed="true">Fragment preview: On</button><button type="button" class="secondary-btn" id="positionBulkSelectToggle" aria-pressed="false">Select positions</button></div>
+              <div class="position-bulk-toolbar" id="positionBulkToolbar" hidden><label><input type="checkbox" id="positionCatalogSelectAllVisible"><span>Select all visible</span></label><span id="positionCatalogSelectionCount">0 selected</span><button type="button" class="danger-btn" id="positionCatalogDeleteSelected" disabled>Delete selected</button><button type="button" class="secondary-btn" id="positionCatalogCancelSelection">Cancel</button></div>
+              <details class="position-role-help"><summary>Image types explained</summary><div><p><b>Auto:</b> use source hints. <b>Main:</b> preferred thumbnail and default reference.</p><p><b>Full panel:</b> complete image/panel. <b>Step N:</b> ordered image in a sequence for the position.</p><p><b>Fragment:</b> partial crop intended to be previewed with other fragments. <b>Existing crop:</b> an already-cropped source image whose crop should be preserved.</p><p><b>Alternate:</b> another full/alternate view, not necessarily the next step. Classification never matches separate position records.</p></div></details>
+              <details class="position-catalog-admin"><summary>Catalog management · remove / reset</summary><p>Import merges using source identity. Export writes a complete backup with image variants and manual matches. Remove imported deletes source-backed entries not used by timestamps. Full reset deletes every position and every position timestamp.</p><div class="position-admin-actions"><button type="button" class="secondary-btn" id="positionRemoveImportedBtn">Remove imported entries</button><button type="button" class="danger-btn" id="positionResetCatalogBtn">Reset catalog + timestamps</button></div><small id="positionAdminStatus" aria-live="polite"></small></details>
+              <form id="positionCatalogForm" class="position-catalog-form" hidden>
+            <div class="position-form-heading"><strong>Add a reusable position</strong><button type="button" class="drawer-close" id="positionManageClose" aria-label="Cancel add position">×</button></div>
+            <label>Name<input id="positionNameInput" maxlength="100" required placeholder="e.g. Missionary"></label>
+            <label>Description / metadata<textarea id="positionDescriptionInput" maxlength="4000" rows="3" placeholder="Short description or distinguishing notes"></textarea></label>
+            <label>Tags<input id="positionTagsInput" maxlength="500" placeholder="comma-separated tags"></label>
+            <details class="position-structured-fields" open><summary>Structured metadata</summary><p>Separate source categories for filtering and display. Leave a field blank when the source provides no value.</p>
+              <div class="position-field-grid">
+                <label>Sex type<input id="positionSexTypeInput" maxlength="400" placeholder="e.g. source category"></label>
+                <label>Position type<input id="positionTypeInput" maxlength="400" placeholder="position / pose types"></label>
+                <label>Stimulation<input id="positionStimulationInput" maxlength="400" placeholder="source category"></label>
+                <label>Penetration<input id="positionPenetrationInput" maxlength="400" placeholder="source category"></label>
+                <label>Location<input id="positionLocationInput" maxlength="400" placeholder="setting / location"></label>
+                <label>Activity<input id="positionActivityInput" maxlength="400" placeholder="source category"></label>
+                <label>Level<input id="positionLevelInput" maxlength="200" placeholder="difficulty / level"></label>
+                <label>Extra play<input id="positionExtraPlayInput" maxlength="500" placeholder="additional categories"></label>
+                <label>Other<input id="positionOtherInput" maxlength="500" placeholder="other structured metadata"></label>
+              </div>
+            </details>
+            <details class="position-extra-metadata"><summary>Advanced metadata (optional)</summary><p>Preserve extra fields from your scraper, such as source page, source URL, aliases or credits. Enter a JSON object.</p><textarea id="positionMetadataInput" rows="3" maxlength="8000" spellcheck="false" placeholder='{"source_page": 19, "source_url": "https://…", "aliases": ["alternate name"]}'>{}</textarea></details>
+            <label>Reference image (JPG, PNG or WebP; max 8 MB)<input id="positionImageInput" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"></label>
+            <div class="position-form-actions"><button class="primary-btn" type="submit">Save position</button><span id="positionFormStatus" aria-live="polite"></span></div>
+          </form>
+              <div class="position-catalog-scroll" id="positionCatalogScroll" tabindex="0" aria-label="Scrollable position catalog">
+                <div class="position-catalog-grid" id="positionCatalogGrid"><div class="drawer-empty">Loading position catalog…</div></div>
+
+              </div>
+            </div>
+          </details>
+          <section class="position-match-panel" id="positionMatchPanel" hidden>
+            <div class="position-section-heading"><div><strong id="positionMatchTitle">Match equivalent positions</strong><small id="positionMatchSummary">Select zero, one or multiple matches from any source catalog.</small></div><button type="button" class="secondary-btn" id="positionMatchClose">Cancel</button></div>
+            <p class="position-match-help">Matches are manual and bidirectional. They do not change names or merge metadata. “Find all” also searches timestamps saved against matched positions.</p>
+            <div class="position-match-filters"><input id="positionMatchSearch" type="search" placeholder="Search the other positions…" aria-label="Search positions to match"><select id="positionMatchSourceFilter" aria-label="Filter match candidates"><option value="all">All sources</option></select></div>
+            <div class="position-match-candidates" id="positionMatchCandidates"></div>
+            <div class="position-match-actions"><button type="button" class="secondary-btn" id="positionMatchClear">Match none</button><button type="button" class="primary-btn" id="positionMatchSave">Save matches</button></div>
+          </section>
+          <section class="position-atlas-results" id="positionAtlasResults" hidden><div class="position-section-heading"><div><strong id="positionAtlasTitle">Saved timestamps</strong><small id="positionAtlasSummary"></small></div><button type="button" class="secondary-btn" id="positionAtlasBack">← All positions</button></div><div class="position-atlas-list" id="positionAtlasList"></div></section>
+          <details class="position-collapsible position-moments-disclosure" id="positionMomentsDisclosure" open>
+            <summary><strong>Marked moments in this scene</strong><small id="positionMarkerSummary">No timestamps saved yet</small></summary>
+            <div class="position-collapsible-content"><div class="position-marker-list" id="positionMarkerList"><div class="drawer-empty">Choose a position image above to mark the current time.</div></div></div>
+          </details>
+        </section>
+      </aside>
+      <section class="player-tools-panel" id="playerToolsPanel" hidden role="dialog" aria-modal="false" aria-labelledby="playerToolsTitle">
+        <header class="player-tools-header"><div><h3 id="playerToolsTitle">Player settings</h3><p id="playerToolsSceneLabel">Current scene</p></div><button type="button" class="drawer-close" id="playerToolsClose" aria-label="Close player settings">×</button></header>
+        <div class="player-tools-body">
+          <details open class="player-tools-section"><summary>Playback</summary>
+            <div class="player-tools-grid"><label>Playback engine<select id="playerEngineSelect"><option value="auto">Auto · Recommended</option><option value="browser">Browser · In-page</option><option value="mpv">MPV · Windowed</option></select></label></div>
+            <p class="player-tools-note" id="playerEngineStatus">MPV opens a separate native window; the SceneHub overlay remains your remote control. Play/pause, seek, volume, speed, fullscreen, video adjustments, tracks, subtitle styling, generated English subtitles, and live captioning are integrated. Browser-only quality/transcode choices remain browser-specific. Engine changes are server-wide and apply to new sessions.</p>
+            <div class="player-tools-grid">
+            <label>Speed<select id="playerSpeedSelect"><option value="0.25">0.25×</option><option value="0.5">0.50×</option><option value="0.75">0.75×</option><option value="1" selected>1.00× Normal</option><option value="1.25">1.25×</option><option value="1.5">1.50×</option><option value="1.75">1.75×</option><option value="2">2.00×</option></select></label>
+            <label>Video fit / aspect<select id="playerFitSelect"><option value="contain" selected>Fit window · preserve aspect</option><option value="cover">Cover · crop to fill</option><option value="fill">Stretch · fill frame</option></select></label>
+            <label>Crop focus<select id="playerCropFocus"><option value="50% 50%">Center</option><option value="50% 15%">Top</option><option value="50% 85%">Bottom</option><option value="15% 50%">Left</option><option value="85% 50%">Right</option></select></label>
+            <label>Zoom <output id="playerZoomValue">1.00×</output><input id="playerZoomSlider" type="range" min="1" max="2.5" step="0.05" value="1"></label>
+          </div><div class="player-tools-actions"><button type="button" class="secondary-btn" id="playerSnapshotBtn">▧ Take snapshot</button><button type="button" class="secondary-btn" id="playerResetVisualBtn">Reset video effects</button></div></details>
+          <details open class="player-tools-section" id="browserColourTools" hidden><summary>Video effects &amp; colour grading</summary>
+            <label class="player-video-look-select">Quick look (browser filter / MPV filter)<select id="playerLookSelect"><option value="original">Original · no look</option><option value="cinema">Cinema contrast</option><option value="warm">Warm film</option><option value="cool">Cool night</option><option value="vintage">Vintage fade</option><option value="mono">Monochrome</option><option value="vibrant">Vibrant</option><option value="super8">Super 8 style</option></select><small>Quick looks use CSS in Browser mode and live FFmpeg filters in MPV. They approximate a grade; they are not a 3D LUT.</small></label>
+            <div class="player-tools-grid">
+            <label>Brightness <output id="playerBrightnessValue">100%</output><input id="playerBrightness" type="range" min="50" max="150" step="1" value="100"></label>
+            <label>Contrast <output id="playerContrastValue">100%</output><input id="playerContrast" type="range" min="50" max="150" step="1" value="100"></label>
+            <label>Saturation <output id="playerSaturationValue">100%</output><input id="playerSaturation" type="range" min="0" max="200" step="1" value="100"></label>
+            <label>Hue <output id="playerHueValue">0°</output><input id="playerHue" type="range" min="0" max="360" step="1" value="0"></label>
+          </div>
+          <div class="player-video-lut-box"><label for="playerLutSelect">True 3D LUT (.cube; live in MPV)</label><select id="playerLutSelect"><option value="">No LUT · original source</option></select><div class="player-tools-actions"><button type="button" class="primary-btn" id="playerApplyLutBtn">Apply LUT to current video</button><button type="button" class="secondary-btn" id="playerClearLutBtn">Clear LUT / return to Original</button></div><p class="player-tools-note" id="playerLutStatus" aria-live="polite">Simple LUT workflow: choose a bundled .cube LUT, open a video in MPV, then click Apply LUT. MPV grades the live picture directly; no transcode or media-file changes. Choose “No LUT” / Clear to reset.</p></div>
+          </details>
+          <details class="player-tools-section"><summary>Audio effects</summary><label class="player-tools-check"><input id="playerAudioEffectsEnabled" type="checkbox"><span>Enable audio equalizer (Browser Web Audio / MPV filter)</span></label><div class="player-tools-grid">
+            <label>Bass <output id="playerBassValue">0 dB</output><input id="playerBass" type="range" min="-12" max="12" step="1" value="0"></label>
+            <label>Treble <output id="playerTrebleValue">0 dB</output><input id="playerTreble" type="range" min="-12" max="12" step="1" value="0"></label>
+          </div><p class="player-tools-note">Audio processing uses Web Audio in Browser mode and MPV/FFmpeg filters in MPV mode.</p></details>
+          <details open class="player-tools-section"><summary>Tracks &amp; subtitles</summary>
+            <div class="player-tools-grid"><label>Video track<select id="playerVideoTrackSelect"><option value="">Loading tracks…</option></select></label><label>Audio track<select id="playerAudioTrackSelect"><option value="">Loading tracks…</option></select></label><label>Subtitle track<select id="playerSubtitleSelect"><option value="off">Off</option></select></label><label>Subtitle size <output id="playerSubtitleSizeValue">100%</output><input id="playerSubtitleSize" type="range" min="70" max="180" step="5" value="100"></label><label>Live caption colour<select id="playerSubtitleColor"><option value="#ffffff">White</option><option value="#ffff00">Yellow</option><option value="#00ffcc">Cyan</option><option value="#111111">Black</option></select></label><label>Live caption background<select id="playerSubtitleBackground"><option value="0.65">Dark</option><option value="0.25">Transparent</option><option value="0">Off</option><option value="0.9">Strong</option></select></label></div>
+            <div class="player-tools-actions"><button type="button" class="primary-btn" id="playerGenerateEnglishSubtitlesBtn">Generate complete English subtitles</button><button type="button" class="secondary-btn" id="playerMediaRefreshBtn">↻ Refresh tracks</button></div>
+            <div class="player-live-subtitles-box"><label for="playerLiveSubtitleLanguage">Speech source language (used for live and complete subtitles)</label><select id="playerLiveSubtitleLanguage"><option value="auto" selected>Auto-detect common languages</option><option value="en-US">English (US) · transcription only</option><option value="en-IN">English (India) · transcription only</option><option value="en-GB">English (UK) · transcription only</option><option value="hi-IN">Hindi</option><option value="bn-IN">Bengali</option><option value="mr-IN">Marathi</option><option value="ur-IN">Urdu (India)</option><option value="te-IN">Telugu</option><option value="ta-IN">Tamil</option><option value="ml-IN">Malayalam</option><option value="kn-IN">Kannada</option><option value="bho-IN">Bhojpuri</option><option value="gu-IN">Gujarati</option><option value="pa-IN">Punjabi</option><option value="or-IN">Odia</option><option value="as-IN">Assamese</option><option value="ne-NP">Nepali</option><option value="th-TH">Thai</option><option value="es-ES">Spanish</option><option value="de-DE">German</option><option value="fr-FR">French</option><option value="it-IT">Italian</option><option value="pt-BR">Portuguese (Brazil)</option><option value="ja-JP">Japanese</option><option value="ko-KR">Korean</option><option value="zh-CN">Chinese (Mandarin)</option><option value="ar-SA">Arabic</option><option value="ru-RU">Russian</option><option value="id-ID">Indonesian</option><option value="vi-VN">Vietnamese</option><option value="nl-NL">Dutch</option><option value="tr-TR">Turkish</option></select></div>
+            <div class="player-tools-actions"><button type="button" class="primary-btn" id="playerLiveSubtitlesStartBtn">▶ Start live English subtitles</button><button type="button" class="secondary-btn" id="playerLiveSubtitlesStopBtn" hidden>■ Stop live subtitles</button></div>
+            <p id="playerLiveSubtitleStatus" class="player-tools-note" aria-live="polite">Live mode sends only the selected audio stream to Azure Speech after you click Start. Best synchronization is at 1× speed; pause and seek will restart capture from the current position.</p>
+            <p id="playerSubtitleStatus" class="player-tools-note" aria-live="polite">Complete English subtitles use Azure Speech to process the full audio and cache a local WebVTT file. Live subtitles show captions progressively during playback. Both use your Azure Speech key and region; the cloud request starts only when you click a button.</p>
+          </details>
+          <details class="player-tools-section"><summary>Chapters</summary><div id="playerChapterList" class="player-chapter-list"><p class="player-tools-note">This video has no chapter list or media information has not loaded.</p></div></details>
+          <details class="player-tools-section"><summary>Media / codec information</summary><p class="player-tools-note">If a file opens black or fails with hardware decoding, retry it in MPV software decoding before changing the source file. This compares the same file using FFmpeg software decoding (hwdec=no). H.264 / avc1 is normally supported; if retry still fails, run the bundled Diagnose-HornyDeepthroated-MKV.ps1 report and inspect codec/profile/pixel format/error logs.</p><div class="player-tools-actions"><button type="button" class="secondary-btn" id="playerSoftwareDecodeRetryBtn">Retry in MPV software decoding</button></div><pre id="playerMediaInfo" class="player-media-info">Open Playback tools to inspect the current file.</pre></details>
+        </div>
+      </section>
+      <div class="player-toast" id="playerToast" aria-live="polite"></div>
+      <div class="position-motion-overlay" id="positionMotionOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="positionMotionTitle">
+        <section class="position-motion-dialog">
+          <header><div><small>FRAGMENT MOTION PREVIEW</small><h3 id="positionMotionTitle">Position fragments</h3><p id="positionMotionSubtitle">Preview only · no video file is generated</p></div><button type="button" class="drawer-close" id="positionMotionClose" aria-label="Close fragment preview">×</button></header>
+          <div class="position-motion-stage"><img id="positionMotionImage" alt="Selected position fragment" referrerpolicy="no-referrer"><span id="positionMotionFrameLabel">Fragment 1</span></div>
+          <div class="position-motion-controls"><button type="button" class="secondary-btn" id="positionMotionPrev">← Previous</button><button type="button" class="primary-btn" id="positionMotionPlay">Ⅱ Pause</button><button type="button" class="secondary-btn" id="positionMotionNext">Next →</button></div>
+          <p class="position-motion-note">The preview fades between fragments with a slow bottom-to-top pan. It does not merge crops or reconstruct missing image content; for best results, select crops from the same source pose in the right order.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <section class="metadata-view plugins-view" id="pluginsView" hidden aria-label="SceneHub plugins and integrations">
+    <header class="metadata-page-heading"><div class="detail-kicker">EXTENSIONS &amp; INTEGRATIONS</div><h1>Plugins</h1><p>Install safe declarative packages for themes and dashboard widgets. For security, this version does not execute arbitrary Python or JavaScript plugin code and does not treat Jellyfin or Stash plugin binaries as compatible SceneHub plugins.</p></header>
+    <section class="metadata-panel"><div class="metadata-panel-heading"><div><h2>Install local plugin package</h2><p>Choose a ZIP containing a root-level manifest.json. Packages can define a theme palette or a static dashboard widget. No package code is run by SceneHub.</p></div><span class="metadata-status-pill">Admin only</span></div><form id="pluginInstallForm" class="plugin-install-form"><label><span>Plugin ZIP</span><input id="pluginZipInput" type="file" accept=".zip,application/zip" required></label><button class="primary-btn" id="pluginInstallBtn" type="submit">Install plugin</button></form><p id="pluginManagerStatus" class="metadata-small-note" aria-live="polite">Only install packages you trust. A package can set theme colors or show a text/link widget, but cannot execute code.</p></section>
+    <section class="metadata-panel" aria-labelledby="dashboardNoteHeading">
+      <h2 id="dashboardNoteHeading">Create a Home card</h2>
+      <p>Only enabled cards appear on Home for everyone using this library.</p>
+      <form id="dashboardNoteForm" class="plugin-install-form">
+        <label>Card ID<input name="id" required minlength="2" maxlength="48" pattern="[a-z0-9][a-z0-9_\-]{1,47}" placeholder="library-news"></label>
+        <label>Title<input name="title" required maxlength="80"></label>
+        <label>Message<textarea name="body" required maxlength="800"></textarea></label>
+        <button class="secondary-btn" type="submit">Create disabled card</button>
+      </form><p id="dashboardNoteStatus" role="status"></p>
+    </section>
+    <section class="metadata-panel"><div class="metadata-panel-heading"><div><h2>Installed plugins</h2><p>Enable, disable or remove declarative packages. Themed packages become options in Settings → Appearance themes.</p></div><button type="button" class="secondary-btn" id="refreshPluginsBtn">↻ Refresh</button></div><div class="plugin-card-grid" id="installedPluginsGrid"><div class="metadata-empty">Loading plugins…</div></div></section>
+    <section class="metadata-panel"><div class="metadata-panel-heading"><div><h2>Recommended extension types</h2><p>These are the highest-value future integrations for your SceneHub workflow.</p></div></div><div class="plugin-recommendation-grid" id="pluginRecommendationsGrid"></div></section>
+    <section class="metadata-panel"><h2>Package format (v1)</h2><p class="metadata-small-note">A package ZIP contains manifest.json only. Theme example: <code>{"id":"ocean-blue","name":"Ocean Blue","version":"1.0.0","type":"theme","theme_colors":{"bg":"#101827","panel":"#172438","panel2":"#21324a","text":"#f3f7ff","accent":"#32a6d5"}}</code>. Dashboard widget example: <code>{"id":"docs-link","name":"Documentation","version":"1.0.0","type":"dashboard-widget","widget":{"title":"Docs","body":"Open project documentation","url":"https://example.org"}}</code>. Package uploads accept only JSON manifests and do not extract arbitrary paths or scripts.</p></section>
+  </section>
+
+  <div class="stats-overlay" id="statsOverlay" hidden>
+    <section class="stats-modal" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+      <div class="stats-header"><div><div class="detail-kicker">YOUR WATCH HISTORY</div><h2 id="statsTitle">Playback analytics</h2><p>Private statistics from this library, across your devices.</p></div><button class="close-btn" id="statsClose" aria-label="Close statistics">×</button></div>
+      <div class="stats-toolbar"><label>Analytics period <select id="statsRangeSelect"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 365 days</option></select></label><button class="secondary-btn" id="statsRefreshBtn" type="button">↻ Refresh</button><button class="secondary-btn" id="statsExportBtn" type="button">Export JSON</button></div>
+      <div class="stats-range-summary" id="statsRangeSummary" aria-live="polite"></div>
+      <div class="stats-cards" id="statsCards"></div>
+      <div class="stats-columns"><section class="stats-panel"><h3>Watch time by day</h3><div class="daily-chart" id="dailyChart"></div></section><section class="stats-panel"><h3>Most watched movies · all time</h3><div class="rank-list" id="topMovies"></div></section></div>
+      <div class="stats-columns stats-extra-columns"><section class="stats-panel"><h3>Viewing activity by hour</h3><div class="hour-chart" id="hourChart"></div><p class="stats-chart-note">Uses the time values recorded by SceneHub for your account.</p></section><section class="stats-panel"><h3>Viewing activity by weekday</h3><div class="weekday-chart" id="weekdayChart"></div></section></div>
+      <section class="stats-panel top-scenes-panel"><h3>Most watched scenes · all time</h3><div class="rank-list" id="topScenes"></div></section>
+      <section class="stats-panel top-scenes-panel"><h3>Recent sessions in selected period</h3><div class="recent-sessions-list" id="recentSessions"></div></section>
+    </section>
+  </div>
+
+  <div class="account-overlay" id="accountOverlay" hidden>
+    <section class="account-modal" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+      <div class="stats-header"><div><div class="detail-kicker">SCENEHUB PROFILE</div><h2 id="accountTitle">Account</h2><p id="accountSummary"></p></div><button class="close-btn" id="accountClose" aria-label="Close account">×</button></div>
+      <div class="account-admin" id="accountAdmin" hidden>
+        <h3>Create a user</h3>
+        <form id="createUserForm" class="create-user-form"><label>Username<input id="newUsername" required minlength="3" maxlength="32" autocomplete="off"></label><label>Temporary password<input id="newPassword" type="password" required minlength="12" maxlength="256" autocomplete="new-password"></label><label class="admin-checkbox"><input id="newUserAdmin" type="checkbox"> Administrator</label><button class="primary-btn" type="submit">Create user</button></form>
+        <div class="user-list" id="userList"></div>
+      </div>
+      <div class="account-actions"><button class="secondary-btn" id="resetDesktopPlaybackBtn" hidden>Reset playback authorization</button><button class="secondary-btn" id="logoutBtn">Sign out</button></div>
+    </section>
+  </div>
+
+  <div class="actor-overlay" id="actorModal" hidden>
+    <section class="actor-modal" role="dialog" aria-modal="true" aria-labelledby="actorModalTitle">
+      <div class="stats-header"><div><div class="detail-kicker">CAST & FILMOGRAPHY</div><h2 id="actorModalTitle">Actors</h2><p id="actorModalSubtitle">Select an actor to see their movies.</p></div><div class="actor-modal-actions"><button class="secondary-btn" id="actorBackBtn" hidden>← All actors</button><button class="close-btn" id="actorModalClose" aria-label="Close actors">×</button></div></div>
+      <div class="actor-library-tools" id="actorLibraryTools" hidden>
+        <label class="actor-library-filter"><span>⌕</span><input id="actorRefreshFilter" type="search" placeholder="Filter actors…" autocomplete="off" aria-label="Filter actors"></label>
+        <label class="actor-select-visible"><input id="actorSelectVisible" type="checkbox"> Select visible</label>
+        <span class="actor-refresh-selected-count" id="actorRefreshSelectedCount">0 selected</span>
+        <button class="secondary-btn" id="actorRefreshSelectedBtn" type="button" disabled>↻ Refresh selected</button>
+        <button class="secondary-btn" id="actorRefreshVisibleBtn" type="button" disabled>↻ Refresh visible</button>
+        <button class="secondary-btn" id="actorOfflineCopyBtn" type="button">▣ Build offline copies</button>
+        <button class="primary-btn" id="actorRefreshAllBtn" type="button">↻ Refresh all library actors</button>
+        <div class="actor-storage-tools"><small class="actor-storage-path" id="actorStoragePath">Central store path: checking the active SceneHub data directory…</small><button class="secondary-btn" id="copyActorStoragePathBtn" type="button">Copy path</button><details class="actor-refresh-diagnostics" id="actorRefreshDiagnosticsPanel"><summary>Last job diagnostics</summary><pre id="actorRefreshDiagnostics">No actor-storage job has run yet.</pre></details></div>
+        <small class="actor-refresh-status" id="actorRefreshStatus" role="status" aria-live="polite">First use “Refresh all library actors” while online to download current provider portraits. Then “Build offline copies” writes cached actor JSONs to the active central store without network requests. Check the displayed active path and diagnostics if any file fails.</small>
+      </div>
+      <div class="actor-grid" id="actorGrid"></div>
+      <div class="actor-detail-view" id="actorDetailView" hidden>
+        <div class="actor-detail-actions">
+          <button class="primary-btn" id="actorRandomMovieBtn" type="button">⤨ &nbsp; Random movie</button>
+          <button class="secondary-btn" id="actorRandomSceneBtn" type="button">⤨ &nbsp; Random scene</button>
+        </div>
+        <section class="actor-profile-panel" id="actorProfilePanel" hidden aria-labelledby="actorProfileHeading">
+          <div class="actor-shelf-heading"><div><h3 id="actorProfileHeading">Provider performer profile</h3><p id="actorProfileSource">Loading performer details…</p></div><div class="actor-profile-actions"><a class="actor-profile-link" id="actorProfileLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Open provider profile ↗</a></div></div>
+          <div class="actor-profile-content"><img class="actor-profile-image" id="actorProfileImage" alt="" loading="lazy" hidden><div class="actor-profile-fields" id="actorProfileFields"></div></div>
+        </section>
+        <section class="actor-shelf actor-mapped-image-shelf" id="actorMappedImagesSection" hidden aria-labelledby="actorMappedImagesHeading">
+          <div class="actor-shelf-heading"><div><h3 id="actorMappedImagesHeading">Actor Image Library</h3><p id="actorMappedImagesSummary">Images categorized and linked to this actor profile.</p></div><button type="button" class="secondary-btn" id="actorMappedImagesOpenLibrary">Open image catalog</button></div>
+          <div class="actor-mapped-image-grid" id="actorMappedImagesGrid"></div>
+          <p class="actor-scene-note" id="actorMappedImagesEmpty" hidden>No catalog images are linked to this actor yet.</p>
+        </section>
+        <section class="actor-shelf actor-attribute-browse" id="actorAttributeBrowse" hidden aria-labelledby="actorAttributeBrowseHeading">
+          <div class="actor-shelf-heading"><div><h3 id="actorAttributeBrowseHeading">Explore matching performers</h3><p id="actorAttributeBrowseSummary">Choose an attribute such as astrology or hair colour to find other cached profiles with the same value.</p></div><button class="secondary-btn" id="clearActorAttributeBrowseBtn" type="button">Clear</button></div>
+          <div class="actor-attribute-results" id="actorAttributeResults"></div>
+        </section>
+        <section class="actor-shelf" aria-labelledby="actorMoviesHeading">
+          <div class="actor-shelf-heading"><div><h3 id="actorMoviesHeading">Movies</h3><p id="actorMoviesSummary">Movies featuring this actor</p></div></div>
+          <div class="actor-movies-grid" id="actorMoviesGrid"></div>
+        </section>
+        <section class="actor-shelf" aria-labelledby="actorScenesHeading">
+          <div class="actor-shelf-heading"><div><h3 id="actorScenesHeading">Scenes from these movies</h3><p id="actorScenesSummary">Individual clips from indexed movie folders</p></div><button class="secondary-btn actor-load-more" id="actorLoadMoreScenesBtn" type="button" hidden>Load more scenes</button></div>
+          <div class="actor-scenes-row" id="actorScenesRow"></div>
+          <p class="actor-scenes-empty" id="actorScenesEmpty" hidden>No scene clips were found in this actor’s indexed movies.</p>
+          <p class="actor-scene-note">Scene membership is inferred from movie cast metadata. Individual clips are not guaranteed to show this actor unless they have their own scene-level tags.</p>
+        </section>
+      </div>
+      <p class="auth-error" id="actorEmpty" hidden></p>
+    </section>
+  </div>
+
+  <div class="toast" id="globalToast" aria-live="polite"></div>
+  <script src="/static/qwebchannel.js?v=1"></script>
+  <script>
+    // Qt WebEngine can publish qt.webChannelTransport after document scripts begin.
+    // Do not resolve a permanent null from a one-shot check: wait briefly for both
+    // the transport and qwebchannel.js, then fail with actionable diagnostics.
+    (() => {
+      if(!window.qt&&!/QtWebEngine/i.test(navigator.userAgent))return;
+      const diagnostics = window.pmcBridgeDiagnostics = {
+        state: 'waiting-for-transport', attempts: 0, startedAt: Date.now(),
+        connectedAt: 0, error: '', objectNames: []
+      };
+      const timeoutMs = 12000;
+      const retryMs = 100;
+      window.pmcBridgeReady = new Promise((resolve, reject) => {
+        let connecting = false;
+        let settled = false;
+        let callbackTimer = 0;
+        const finishError = message => {
+          if (settled) return;
+          settled = true;
+          if (callbackTimer) window.clearTimeout(callbackTimer);
+          diagnostics.state = 'failed';
+          diagnostics.error = String(message || 'Unknown Qt WebChannel initialization error.');
+          document.documentElement.dataset.pmcBridgeState = 'failed';
+          reject(new Error(diagnostics.error));
+        };
+        const connect = () => {
+          diagnostics.attempts += 1;
+          const transport = window.qt && window.qt.webChannelTransport;
+          const channelConstructor = window.QWebChannel;
+          if (!transport || typeof channelConstructor !== 'function') {
+            diagnostics.state = !transport ? 'waiting-for-transport' : 'waiting-for-qwebchannel-js';
+            document.documentElement.dataset.pmcBridgeState = diagnostics.state;
+            if (Date.now() - diagnostics.startedAt >= timeoutMs) {
+              finishError(`Qt WebChannel did not initialize within ${timeoutMs} ms (transport: ${Boolean(transport)}, QWebChannel: ${typeof channelConstructor}, attempts: ${diagnostics.attempts}). Verify WebEngineView.webChannel and the Qt WebChannel runtime.`);
+              return;
+            }
+            window.setTimeout(connect, retryMs);
+            return;
+          }
+          if (connecting) return;
+          connecting = true;
+          diagnostics.state = 'connecting';
+          document.documentElement.dataset.pmcBridgeState = 'connecting';
+          const callbackTimeoutMs = Math.max(1000, timeoutMs - (Date.now() - diagnostics.startedAt));
+          callbackTimer = window.setTimeout(() => {
+            finishError(`Qt WebChannel transport was detected, but its connection callback did not complete within ${callbackTimeoutMs} ms.`);
+          }, callbackTimeoutMs);
+          try {
+            new QWebChannel(transport, channel => {
+              if (callbackTimer) window.clearTimeout(callbackTimer);
+              callbackTimer = 0;
+              if (settled) return;
+              const objects = channel && channel.objects ? channel.objects : {};
+              diagnostics.objectNames = Object.keys(objects);
+              const bridge = objects.pmcSceneHubBridge || null;
+              if (!bridge) {
+                finishError(`Qt WebChannel connected, but pmcSceneHubBridge was not registered. Registered objects: ${diagnostics.objectNames.join(', ') || '(none)'}.`);
+                return;
+              }
+              settled = true;
+              window.pmcBridge = bridge;
+              diagnostics.state = 'connected';
+              diagnostics.connectedAt = Date.now();
+              diagnostics.error = '';
+              document.documentElement.dataset.pmcBridgeState = 'connected';
+              window.dispatchEvent(new CustomEvent('pmc-bridge-ready', { detail: diagnostics }));
+              resolve(bridge);
+            });
+          } catch (error) {
+            finishError(`Qt WebChannel initialization threw: ${error && error.message ? error.message : error}`);
+          }
+        };
+        connect();
+      });
+      window.pmcBridgeReady.catch(error => {
+        console.error('[PMC WebChannel]', error && error.message ? error.message : error);
+      });
+    })();
+  </script>
+  <script src="/static/catalog-health.js" defer></script>
+  <link rel="stylesheet" href="/static/player-settings.css?v=fx16">
+  <script src="/static/player-settings.js?v=plus1" defer></script>
+  <script src="/static/fx2.js?v=16" defer></script>
+  <link rel="stylesheet" href="/static/moments.css?v=1">
+  <script src="/static/position-index.js?v=1" defer></script>
+  <script src="/static/app.js?v=steady1" defer></script>
+  <script src="/static/workspace-ui.js?v=workbench-1" defer></script>
+  <script src="/static/enhancement.js?v=plus1" defer></script>
+</body>
+</html>
