@@ -29,6 +29,9 @@
 .orbital{min-height:440px}.second-icon{top:1%}.third-icon{bottom:1%}.hero-grid>*{min-width:0}.wrap>*{min-width:0}.gallery-stage figcaption{overflow-wrap:anywhere}@media(max-width:850px){.orbital{min-height:365px}}@media(max-width:450px){.orbital{min-height:315px}.navlinks{column-gap:8px;row-gap:6px;max-width:100%}.navlinks a{font-size:.78rem}.hero h1{overflow-wrap:break-word}.metricbar{grid-template-columns:repeat(3,minmax(0,1fr))}.feature,.edition,.doc{min-width:0}.gallery-stage .screen{min-width:0}}
 .orbital{overflow:clip}
 </style>
+<style id="analytics-style">
+#ga-consent[hidden]{display:none!important}#ga-consent{position:fixed;bottom:16px;right:16px;z-index:1000;max-width:410px;width:calc(100% - 32px);padding:18px;background:#141b2b;color:#f4f7ff;border:1px solid #58627a;border-radius:16px;box-shadow:0 10px 40px #0009;font:inherit}#ga-consent p{font-size:.88rem;margin:8px 0 12px;color:#c4cce0}#ga-consent a,#ga-privacy a{color:#a9dcff;text-decoration:underline}#ga-consent .ga-actions{display:flex;gap:9px;flex-wrap:wrap}#ga-consent button,#ga-settings{font:inherit;font-size:.85rem;cursor:pointer;border:1px solid #65718b;border-radius:8px;background:#1e293b;color:#fff;padding:8px 13px}#ga-consent button:hover,#ga-settings:hover{background:#334155}#ga-privacy{margin-top:14px;font-size:.85rem;color:#aeb8cc}#ga-privacy p{margin:6px 0}#ga-settings{margin-top:8px}#ga-consent button:focus-visible,#ga-settings:focus-visible{outline:2px solid #9cdbff;outline-offset:3px}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -52,6 +55,45 @@
 <a class="doc" href="https://github.com/RP765-ux/Flix-Media-Hub/releases"><div>Release history<small>Changes and published files</small></div><span>↗</span></a>
 <a class="doc" href="https://github.com/RP765-ux/Flix-Media-Hub/blob/main/docs/About.md"><div>About the editions<small>Find the right application</small></div><span>↗</span></a></div></div></section>
 <section class="feature-section" id="faq"><div class="wrap faq"><p class="eyebrow">Common questions</p><h2>Before you download.</h2><details><summary>Does the app include movies or TV shows?</summary><p>No. The project is intended to manage personal, legally obtained media. Windows editions start with an empty catalog.</p></details><details><summary>Does Android need a PC?</summary><p>Not for local video playback. Streaming a Windows library requires a running PC media server and an approved connection.</p></details><details><summary>Can I update without losing my library?</summary><p>Keep a backup of your existing Windows installation and data. The portable packages use separate folders; a fresh setup does not automatically migrate your library. Android updates require the same application identity and signing certificate.</p></details><details><summary>Is the entire project open source?</summary><p>The repository publishes editable components and build tools. Complete original Windows upstream sources are not included, and third-party redistribution terms require review. See the component notices for details.</p></details><details><summary>How do I report an issue?</summary><p>Use <a href="https://github.com/RP765-ux/Flix-Media-Hub/issues">GitHub Issues</a> for ordinary bugs and suggestions. For sensitive security issues, consult the security policy. Do not include private logs, credentials or personal media.</p></details></div></section>
-</main><footer class="footer"><div class="wrap"><div class="footerline"><div><strong>Flix Media Hub</strong><p>HARSHIFLIX &amp; SHIHARFLIX · maintained by RP765-ux</p></div><div class="footlinks"><a href="https://github.com/RP765-ux/Flix-Media-Hub">GitHub</a><a href="https://github.com/RP765-ux/Flix-Media-Hub/issues">Feedback</a><a href="https://github.com/RP765-ux/Flix-Media-Hub/blob/main/SECURITY.md">Security</a><a href="https://github.com/RP765-ux/Flix-Media-Hub/blob/main/THIRD_PARTY.md">Licenses &amp; notices</a></div></div><p>Independent personal media project. Use legally obtained media. No affiliation with commercial streaming services is implied.</p></div></footer>
+</main><footer class="footer"><div class="wrap"><div class="footerline"><div><strong>Flix Media Hub</strong><p>HARSHIFLIX &amp; SHIHARFLIX · maintained by RP765-ux</p></div><div class="footlinks"><a href="https://github.com/RP765-ux/Flix-Media-Hub">GitHub</a><a href="https://github.com/RP765-ux/Flix-Media-Hub/issues">Feedback</a><a href="https://github.com/RP765-ux/Flix-Media-Hub/blob/main/SECURITY.md">Security</a><a href="https://github.com/RP765-ux/Flix-Media-Hub/blob/main/THIRD_PARTY.md">Licenses &amp; notices</a></div></div><p>Independent personal media project. Use legally obtained media. No affiliation with commercial streaming services is implied.</p><div id="ga-privacy"><strong>Website privacy</strong><p>With your permission, this website uses Google Analytics to measure visits, approximate location, device information, referral sources and application download-link clicks. Analytics may use cookies. It does not monitor your installed media applications or personal media library. See <a href="https://policies.google.com/privacy">Google's Privacy Policy</a> and <a href="https://policies.google.com/technologies/partner-sites">how Google uses data from partner sites</a>. You can decline or change your choice at any time.</p><button type="button" id="ga-settings">Analytics privacy settings</button></div></div></footer>
 <dialog aria-label="Enlarged application screenshot" id="shot-dialog"><button id="close-shot" type="button">Close ×</button><img alt="" id="large-shot"/></dialog><script>const viewer=document.getElementById('shot-dialog');const enlarged=document.getElementById('large-shot');document.querySelectorAll('.shot-open').forEach(button=>button.addEventListener('click',()=>{const img=button.querySelector('img');enlarged.src=img.src;enlarged.alt=img.alt;viewer.showModal();}));document.getElementById('close-shot').addEventListener('click',()=>viewer.close());viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close();});viewer.addEventListener('close',()=>{enlarged.removeAttribute('src');});
-const tabButtons=[...document.querySelectorAll('[data-screen]')];tabButtons.forEach(b=>b.addEventListener('click',()=>{tabButtons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==b.dataset.screen);}));</script></body></html>
+const tabButtons=[...document.querySelectorAll('[data-screen]')];tabButtons.forEach(b=>b.addEventListener('click',()=>{tabButtons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==b.dataset.screen);}));</script><aside id="ga-consent" aria-label="Optional website analytics" hidden><strong>Optional website analytics</strong><p>Allow Google Analytics to measure website visits and download-link clicks? This is optional and does not affect downloads. <a href="#ga-privacy" id="ga-policy">Privacy information</a>.</p><div class="ga-actions"><button type="button" id="ga-accept">Allow analytics</button><button type="button" id="ga-reject">Decline analytics</button></div></aside>
+<script id="flix-analytics">
+(()=>{
+ const id='G-HGP1LMLEWK', key='flix-media-hub.analytics.v1', disable='ga-disable-'+id;
+ const banner=document.getElementById('ga-consent'); let choice=null, started=false;
+ try{choice=localStorage.getItem(key);}catch(e){}
+ if(choice!=='allow'&&choice!=='deny')choice=null;
+ window[disable]=true;
+ function start(){
+  window[disable]=false;
+  if(started)return;started=true;
+  window.dataLayer=window.dataLayer||[];
+  window.gtag=function(){window.dataLayer.push(arguments);};
+  window.gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+  window.gtag('js',new Date());
+  window.gtag('config',id,{allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+location.pathname,cookie_path:'/Flix-Media-Hub/'});
+  const tag=document.createElement('script');tag.async=true;tag.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);document.head.appendChild(tag);
+ }
+ function stop(){
+  window[disable]=true;
+  if(started&&window.gtag)window.gtag('consent','update',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+  for(const n of ['_ga','_ga_'+id.slice(2)]){
+   for(const path of ['/Flix-Media-Hub/','/Flix-Media-Hub','/']){
+    document.cookie=n+'=; Max-Age=0; Path='+path+'; SameSite=Lax';
+    document.cookie=n+'=; Max-Age=0; Path='+path+'; Domain='+location.hostname+'; SameSite=Lax';
+   }
+  }
+ }
+ function save(v){choice=v;try{localStorage.setItem(key,v);}catch(e){}banner.hidden=true;if(v==='allow'){if(started&&window.gtag)window.gtag('consent','update',{analytics_storage:'granted'});start();}else stop();}
+ document.getElementById('ga-accept').addEventListener('click',()=>save('allow'));
+ document.getElementById('ga-reject').addEventListener('click',()=>save('deny'));
+ document.getElementById('ga-settings').addEventListener('click',()=>{banner.hidden=false;document.getElementById('ga-accept').focus();});
+ document.getElementById('ga-policy').addEventListener('click',()=>{banner.hidden=true;});
+ const editions={'HARSHIFLIX-Windows-x64.zip':'harshiflix_windows','SHIHARFLIX-Windows-x64.zip':'shiharflix_windows','SHIHARFLIX-Android.apk':'shiharflix_android'};
+ function track(e){if(choice!=='allow'||!started||!window.gtag)return;const a=e.target.closest('a[href]');if(!a)return;const u=new URL(a.href,location.href);if(u.hostname!=='github.com'||!u.pathname.startsWith('/RP765-ux/Flix-Media-Hub/releases/'))return;const f=u.pathname.split('/').pop();if(editions[f])window.gtag('event','app_download_click',{app_edition:editions[f],file_name:f,transport_type:'beacon'});}
+ document.addEventListener('click',track);document.addEventListener('auxclick',e=>{if(e.button===1)track(e);});
+ if(choice==='allow')start();else if(choice===null)banner.hidden=false;
+})();
+</script>
+</body></html>
