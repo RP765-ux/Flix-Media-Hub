@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Flix Media Hub — HARSHIFLIX & SHIHARFLIX</title>
+<meta name="description" content="Official website for HARSHIFLIX and SHIHARFLIX — personal media applications for Windows and Android with OTT-style browsing, real-time LUT color grading, AI video enhancement, actor and movie image libraries, Shorts and playback analytics." />
+<style>
+:root{
+  --bg:#080b14;
+  --bg2:#0d1220;
+  --panel:#111827;
+  --panel2:#151d2e;
+  --panel3:#1b2437;
+  --line:#273149;
+  --text:#f4f7ff;
+  --muted:#aeb8cc;
+  --accent:#ff4655;
+  --cyan:#67dbff;
+  --violet:#b593ff;
+  --green:#59d89a;
+  --yellow:#ffd36a;
+  --radius:20px;
+  --shadow:0 20px 60px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:
+  radial-gradient(circle at 85% 15%, rgba(88,118,255,.15), transparent 25%),
+  radial-gradient(circle at 10% 0%, rgba(255,70,85,.12), transparent 24%),
+  var(--bg);color:var(--text);line-height:1.6}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+.wrap{width:min(1200px,calc(100% - 40px));margin:auto}
+header{position:sticky;top:0;z-index:10;background:rgba(8,11,20,.85);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.06)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:74px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.03em}
+.brand .logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#24314a,#0e1322);border:1px solid #364764;display:grid;place-items:center;box-shadow:inset 0 0 30px rgba(98,193,255,.1)}
+.brand .logo span{font-size:22px;background:linear-gradient(135deg,var(--violet),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.navlinks{display:flex;gap:18px;flex-wrap:wrap;font-size:.92rem}
+.navlinks a{color:var(--muted);font-weight:600}
+.navlinks a:hover{color:#fff}
+.hero{padding:86px 0 60px}
+.hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:34px;align-items:center}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;padding:8px 14px;border-radius:999px;background:#141c2c;border:1px solid #33415f;color:#dbe6ff;font-size:.82rem;margin-bottom:18px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+h1{font-size:clamp(2.8rem,6vw,5.3rem);line-height:1.02;letter-spacing:-.05em;margin:0 0 18px}
+.gradient{background:linear-gradient(90deg,var(--violet),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:1.08rem;color:var(--muted);max-width:680px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 18px;border-radius:13px;border:1px solid #40506d;background:#172133;color:#fff;font-weight:800;box-shadow:var(--shadow);transition:.18s transform,.18s background}
+.btn:hover{transform:translateY(-2px);background:#1f2c43}
+.btn.primary{background:linear-gradient(135deg,#ff5466,#ff3348);border-color:transparent}
+.btn.secondary{background:linear-gradient(135deg,#1a2942,#131b2b)}
+.hero-note{font-size:.9rem;color:#96a3bc}
+.panel{background:linear-gradient(180deg,#121a2b,#0e1422);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}
+.preview-shell{padding:16px}
+.preview-bar{display:flex;align-items:center;gap:8px;padding:6px 6px 16px;color:#8ea0be;font-size:.85rem}
+.preview-bar i{width:8px;height:8px;border-radius:50%;background:#63708b;display:inline-block}
+.preview-window{display:grid;grid-template-columns:190px 1fr;gap:16px;padding:16px;border:1px solid rgba(255,255,255,.05);border-radius:18px;background:linear-gradient(180deg,#090d17,#0f1627)}
+.sidebar{padding:14px;border-radius:16px;background:#0f1524;border:1px solid rgba(255,255,255,.05)}
+.sideitem{padding:10px 12px;border-radius:12px;color:#a7b3c8;margin-bottom:8px;background:transparent;border:1px solid transparent}
+.sideitem.active{background:rgba(255,70,85,.1);border-color:rgba(255,70,85,.2);color:#fff}
+.dashboard{display:grid;gap:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{padding:14px;border-radius:16px;background:#121a2a;border:1px solid rgba(255,255,255,.05)}
+.kpi strong{display:block;font-size:1.4rem;letter-spacing:-.03em}
+.kpi span{display:block;font-size:.8rem;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.poster{padding:12px;border-radius:16px;background:#111827;border:1px solid rgba(255,255,255,.05)}
+.poster-art{aspect-ratio:3/4;border-radius:12px;background:linear-gradient(135deg,#25324b,#101725 50%,#203a55);display:flex;align-items:end;padding:12px;position:relative;overflow:hidden}
+.poster-art::before{content:"";position:absolute;inset:auto -20% 35% auto;width:180px;height:180px;background:radial-gradient(circle,rgba(255,255,255,.24),transparent 60%)}
+.poster-art.safe2{background:linear-gradient(135deg,#35254b,#0e1727 50%,#153852)}
+.poster-art.safe3{background:linear-gradient(135deg,#214239,#0f1628 54%,#1a2a56)}
+.poster small{color:var(--muted)}
+.metricbar{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:22px 0 0}
+.metric{padding:20px;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);text-align:center}
+.metric strong{display:block;font-size:1.8rem}
+.metric span{font-size:.9rem;color:var(--muted)}
+section{padding:74px 0}
+.sectionhead{max-width:850px;margin-bottom:28px}
+.sectionhead h2{font-size:clamp(2rem,4vw,3rem);line-height:1.08;letter-spacing:-.04em;margin:0 0 12px}
+.sectionhead p{color:var(--muted);margin:0}
+.grid{display:grid;gap:16px}
+.feature-grid{grid-template-columns:repeat(3,1fr)}
+.feature{padding:24px;border-radius:18px;background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line)}
+.feature .tag{display:inline-block;font-size:.74rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#ff9ca4;margin-bottom:10px}
+.feature h3{margin:0 0 8px;font-size:1.2rem}
+.feature p{margin:0;color:var(--muted);font-size:.95rem}
+.feature ul{margin:12px 0 0;padding-left:18px;color:var(--muted);font-size:.92rem}
+.showcase{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.shot{padding:20px;border-radius:20px;background:linear-gradient(180deg,#101726,#0c1120);border:1px solid var(--line)}
+.shot h3{margin:0 0 8px}
+.shot p{margin:0 0 14px;color:var(--muted)}
+.mock-ui{border-radius:18px;border:1px solid rgba(255,255,255,.05);background:linear-gradient(180deg,#0b101b,#121a29);padding:14px;min-height:280px;position:relative;overflow:hidden}
+.mock-row{display:grid;gap:10px}
+.mock-row.three{grid-template-columns:repeat(3,1fr)}
+.mock-row.two{grid-template-columns:repeat(2,1fr)}
+.mock-card{background:#151e30;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:12px}
+.mock-thumb{height:120px;border-radius:12px;background:linear-gradient(135deg,#202f48,#121b2d 55%,#314764)}
+.mock-thumb.wide{height:150px}
+.mock-thumb.chart{background:linear-gradient(180deg,#101726,#111a2c);position:relative}
+.bar{position:absolute;bottom:16px;width:26px;border-radius:8px 8px 0 0;background:linear-gradient(180deg,#ff5668,#be1f34)}
+.bar.b1{left:20px;height:50px}.bar.b2{left:58px;height:92px}.bar.b3{left:96px;height:130px}.bar.b4{left:134px;height:76px}.bar.b5{left:172px;height:112px}
+.badge{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(103,219,255,.1);border:1px solid rgba(103,219,255,.18);color:#ccefff;font-size:.8rem;font-weight:700}
+.downloads{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.edition{padding:28px;border-radius:22px;background:linear-gradient(180deg,#111828,#151d2e);border:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
+.edition .appicon{width:82px;height:82px;border-radius:22px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.08);background:linear-gradient(135deg,#0f1728,#1b2740);font-size:2rem}
+.edition .label{font-size:.78rem;letter-spacing:.12em;color:#9fb5d7;text-transform:uppercase;font-weight:800}
+.edition h3{margin:0;font-size:1.65rem}
+.edition p{margin:0;color:var(--muted)}
+.edition ul{margin:0;padding-left:18px;color:var(--muted)}
+.docs{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.doc{padding:18px 20px;border-radius:16px;background:linear-gradient(180deg,#101827,#151d2d);border:1px solid var(--line)}
+.doc strong{display:block}
+.doc span{color:var(--muted);font-size:.92rem}
+.notice{padding:18px 20px;border-left:3px solid var(--yellow);border-radius:16px;background:rgba(255,211,106,.07);border:1px solid rgba(255,211,106,.12);color:#e7e9ef}
+footer{padding:42px 0 60px;border-top:1px solid rgba(255,255,255,.06);color:#94a4c0}
+.footer-grid{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.small{font-size:.88rem}
+@media (max-width:1080px){
+  .hero-grid,.showcase{grid-template-columns:1fr}
+  .feature-grid,.downloads,.docs{grid-template-columns:1fr 1fr}
+  .preview-window{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .wrap{width:min(100% - 24px,1200px)}
+  .feature-grid,.downloads,.docs{grid-template-columns:1fr}
+  .kpis,.cards,.metricbar,.mock-row.two,.mock-row.three{grid-template-columns:1fr}
+  .nav{padding:14px 0}
+  .navlinks{display:none}
+  .hero{padding-top:56px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top">
+      <div class="logo"><span>▶</span></div>
+      <div>FLIX MEDIA HUB</div>
+    </a>
+    <nav class="navlinks">
+      <a href="#features">Features</a>
+      <a href="#previews">Interface</a>
+      <a href="#downloads">Downloads</a>
+      <a href="#docs">Docs</a>
+      <a href="https://github.com/RP765-ux/Flix-Media-Hub" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow"><span class="dot"></span> Windows + Android · OTT-style personal media platform</div>
+        <h1>Your media.<br><span class="gradient">Your universe.</span></h1>
+        <p class="lead">HARSHIFLIX and SHIHARFLIX are private media applications for Windows and Android, combining cinematic browsing, advanced playback tools and library management. This website uses privacy-safe interface concepts inspired by the application, with personal library details and explicit content removed.</p>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/RP765-ux/Flix-Media-Hub/releases/latest" target="_blank" rel="noopener">Download latest release</a>
+          <a class="btn secondary" href="#features">Explore features</a>
+        </div>
+        <p class="hero-note">Includes real-time LUT color grading, AI video enhancement, image libraries, metadata tools, analytics and more.</p>
+      </div>
+      <div class="panel preview-shell">
+        <div class="preview-bar"><i></i><i></i><i></i><span>SHIHARFLIX — privacy-safe feature preview</span></div>
+        <div class="preview-window">
+          <div class="sidebar">
+            <div class="sideitem active">Home</div>
+            <div class="sideitem">Movies</div>
+            <div class="sideitem">TV Shows</div>
+            <div class="sideitem">Collections</div>
+            <div class="sideitem">Shorts</div>
+            <div class="sideitem">Actors</div>
+            <div class="sideitem">Statistics</div>
+            <div class="sideitem">Enhancement</div>
+          </div>
+          <div class="dashboard">
+            <div class="kpis">
+              <div class="kpi"><strong>85</strong><span>Movies</span></div>
+              <div class="kpi"><strong>445</strong><span>Actors</span></div>
+              <div class="kpi"><strong>AI</strong><span>Enhancement ready</span></div>
+              <div class="kpi"><strong>LUT</strong><span>Real-time grading</span></div>
+            </div>
+            <div class="cards">
+              <div class="poster"><div class="poster-art"><span class="badge">Safe preview</span></div><p><strong>Feature Film</strong><br><small>Poster replaced with neutral artwork</small></p></div>
+              <div class="poster"><div class="poster-art safe2"><span class="badge">Actor card</span></div><p><strong>Actor Library</strong><br><small>Profiles and metadata browsing</small></p></div>
+              <div class="poster"><div class="poster-art safe3"><span class="badge">AI</span></div><p><strong>Enhancement</strong><br><small>Upscaling, restoration and filters</small></p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wrap metricbar">
+      <div class="metric"><strong>13</strong><span>Customizable skins</span></div>
+      <div class="metric"><strong>3</strong><span>Public app editions</span></div>
+      <div class="metric"><strong>Real-time</strong><span>LUT grading & enhancement</span></div>
+      <div class="metric"><strong>Built-in</strong><span>Analytics, image libraries & tools</span></div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="sectionhead">
+        <h2>Feature-rich by design</h2>
+        <p>The updated website now explicitly includes the features you asked for: <strong>real-time LUT color grading</strong>, <strong>real-time AI video enhancement</strong>, <strong>Actor Image Library</strong>, <strong>Movie Image Library</strong> and <strong>Statistics / playback analytics</strong>, along with your broader media-management workflow.</p>
+      </div>
+      <div class="grid feature-grid">
+        <article class="feature">
+          <div class="tag">Playback enhancement</div>
+          <h3>Real-time LUT color grading</h3>
+          <p>Apply cinematic look-up-table color transforms during playback for mood, tone and display calibration.</p>
+          <ul>
+            <li>Suitable for HDR / SDR style correction</li>
+            <li>Best for desktop playback workflows</li>
+            <li>Ideal for users who want cinema-style tuning</li>
+          </ul>
+        </article>
+        <article class="feature">
+          <div class="tag">AI processing</div>
+          <h3>AI video enhancement in real time</h3>
+          <p>Use AI-powered enhancement for denoising, sharpening and improved visual clarity during playback.</p>
+          <ul>
+            <li>Best suited to powerful PCs</li>
+            <li>Works best when the AI model is available locally</li>
+            <li>Can be presented as a premium / advanced feature</li>
+          </ul>
+        </article>
+        <article class="feature">
+          <div class="tag">Library curation</div>
+          <h3>Actor Image Library</h3>
+          <p>Organize multiple reference images per actor, build slideshows and manage categories independently from movie metadata.</p>
+        </article>
+        <article class="feature">
+          <div class="tag">Artwork management</div>
+          <h3>Movie Image Library</h3>
+          <p>Store movie posters, artwork variants and custom images for visual curation, slideshows and catalog presentation.</p>
+        </article>
+        <article class="feature">
+          <div class="tag">Insights</div>
+          <h3>Statistics & playback analytics</h3>
+          <p>Track watch time, sessions, top titles, activity patterns and recent history through a built-in analytics dashboard.</p>
+        </article>
+        <article class="feature">
+          <div class="tag">More</div>
+          <h3>Shorts, metadata, plugins & favorites</h3>
+          <p>Continue Watching, Favorites, Shorts, Actor search, Metadata scraper, Plugins and playback utilities are also highlighted in this website version.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="previews">
+    <div class="wrap">
+      <div class="sectionhead">
+        <h2>Privacy-safe interface previews</h2>
+        <p>You asked to use your SHIHARFLIX screenshots while removing private library details and avoiding explicit content. To keep the website safe and public-facing, this page uses <strong>clean conceptual previews</strong> inspired by the layout of your app rather than exposing your actual private library.</p>
+      </div>
+      <div class="showcase">
+        <article class="shot">
+          <h3>Actor & metadata discovery</h3>
+          <p>Inspired by your actor filtering and metadata pages, but sanitized for public display.</p>
+          <div class="mock-ui">
+            <div class="mock-row two" style="margin-bottom:10px">
+              <div class="mock-card"><strong>Find actors by metadata</strong><div class="mock-thumb wide" style="margin-top:10px"></div></div>
+              <div class="mock-card"><strong>Build / refresh metadata index</strong><div class="mock-thumb wide" style="margin-top:10px;background:linear-gradient(135deg,#2b2238,#151d2d 55%,#23314d)"></div></div>
+            </div>
+            <div class="mock-row three">
+              <div class="mock-card"><strong>Actor cards</strong><div class="mock-thumb" style="margin-top:10px"></div></div>
+              <div class="mock-card"><strong>Image library</strong><div class="mock-thumb" style="margin-top:10px;background:linear-gradient(135deg,#203247,#101928 55%,#233f4e)"></div></div>
+              <div class="mock-card"><strong>Movie artwork</strong><div class="mock-thumb" style="margin-top:10px;background:linear-gradient(135deg,#2f243f,#12182a 55%,#27415b)"></div></div>
+            </div>
+          </div>
+        </article>
+        <article class="shot">
+          <h3>Enhancement & analytics</h3>
+          <p>Shows how your enhancement and statistics features can be presented safely on the website.</p>
+          <div class="mock-ui">
+            <div class="mock-row two" style="margin-bottom:10px">
+              <div class="mock-card"><strong>Real-time LUT grading</strong><div class="mock-thumb wide" style="margin-top:10px;background:linear-gradient(135deg,#472635,#12192a 55%,#2b3f57)"></div></div>
+              <div class="mock-card"><strong>AI enhancement</strong><div class="mock-thumb wide" style="margin-top:10px;background:linear-gradient(135deg,#21364c,#11182a 55%,#3a2f64)"></div></div>
+            </div>
+            <div class="mock-card"><strong>Playback analytics dashboard</strong><div class="mock-thumb chart wide" style="margin-top:10px"><span class="bar b1"></span><span class="bar b2"></span><span class="bar b3"></span><span class="bar b4"></span><span class="bar b5"></span></div></div>
+          </div>
+        </article>
+      </div>
+      <div class="notice" style="margin-top:18px">
+        <strong>Public-safe presentation note:</strong> screenshots with explicit posters, private filenames, personal watch history or private media are represented conceptually here. If you want, you can later replace these mock panels with manually edited censored screenshots.
+      </div>
+    </div>
+  </section>
+
+  <section id="downloads">
+    <div class="wrap">
+      <div class="sectionhead">
+        <h2>Choose your edition</h2>
+        <p>Each edition can be downloaded from your GitHub Releases page. The website keeps the messaging clean and public-ready.</p>
+      </div>
+      <div class="downloads">
+        <article class="edition">
+          <div class="appicon">🗻</div>
+          <div class="label">Windows · General edition</div>
+          <h3>HARSHIFLIX</h3>
+          <p>Mount Kailash edition for Windows, focused on general-purpose personal media browsing.</p>
+          <ul>
+            <li>Windows x64 release</li>
+            <li>OTT-style browsing</li>
+            <li>Library management and playback</li>
+          </ul>
+          <div class="actions"><a class="btn primary" href="https://github.com/RP765-ux/Flix-Media-Hub/releases/latest" target="_blank" rel="noopener">Download</a></div>
+        </article>
+        <article class="edition">
+          <div class="appicon">🏔️</div>
+          <div class="label">Windows · Extended edition</div>
+          <h3>SHIHARFLIX</h3>
+          <p>Mount Everest edition for Windows with the full advanced feature set and extended workflows.</p>
+          <ul>
+            <li>Real-time LUT support</li>
+            <li>AI enhancement workflow</li>
+            <li>Actor and movie image libraries</li>
+          </ul>
+          <div class="actions"><a class="btn primary" href="https://github.com/RP765-ux/Flix-Media-Hub/releases/latest" target="_blank" rel="noopener">Download</a></div>
+        </article>
+        <article class="edition">
+          <div class="appicon">📱</div>
+          <div class="label">Android 13+</div>
+          <h3>SHIHARFLIX Android</h3>
+          <p>Companion Android application for streaming, direct play and portable access to your media.</p>
+          <ul>
+            <li>Android APK</li>
+            <li>Temporary buffering or direct play</li>
+            <li>Mobile streaming companion</li>
+          </ul>
+          <div class="actions"><a class="btn primary" href="https://github.com/RP765-ux/Flix-Media-Hub/releases/latest" target="_blank" rel="noopener">Download</a></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="docs">
+    <div class="wrap">
+      <div class="sectionhead">
+        <h2>Documentation and project resources</h2>
+        <p>Link your existing docs directly from the website so users can quickly understand installation, features and architecture.</p>
+      </div>
+      <div class="docs">
+        <a class="doc" href="https://github.com/RP765-ux/Flix-Media-Hub/blob/main/README.md" target="_blank" rel="noopener"><strong>README</strong><span>Overview, setup and release information</span></a>
+        <a class="doc" href="https://github.com/RP765-ux/Flix-Media-Hub/tree/main/docs" target="_blank" rel="noopener"><strong>Documentation folder</strong><span>User guide, developer guide and feature encyclopedia</span></a>
+        <a class="doc" href="https://github.com/RP765-ux/Flix-Media-Hub/releases/latest" target="_blank" rel="noopener"><strong>Latest release</strong><span>Windows builds, Android APK and checksums</span></a>
+        <a class="doc" href="https://github.com/RP765-ux/Flix-Media-Hub/issues" target="_blank" rel="noopener"><strong>Support and issues</strong><span>Bug reports, feature requests and feedback</span></a>
+      </div>
+      <div class="notice" style="margin-top:18px">
+        <strong>Technical note:</strong> real-time AI enhancement is best presented with a note that it is recommended for powerful PCs because the AI model and live processing can be demanding.
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-grid">
+    <div>
+      <strong>Flix Media Hub</strong>
+      <div class="small">HARSHIFLIX · SHIHARFLIX · Windows & Android</div>
+    </div>
+    <div class="small">This website uses privacy-safe concept previews inspired by the app UI and does not expose a personal media library.</div>
+  </div>
+</footer>
+</body>
+</html>
