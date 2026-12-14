@@ -1,0 +1,76 @@
+name: Windows desktop bug
+description: Record a library, playback, graphics or desktop interface problem.
+title: "[Windows] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **v1.2.0 is the first and final release.** This public report can help others reproduce a problem or find a workaround. No patch or reply is promised.
+
+        Remove private information. Never share credentials, pairing codes, QR codes, host addresses, personal paths, media or raw logs. For sensitive problems, read the [security guidance](https://github.com/RP765-ux/Flix-Media-Hub/blob/main/SECURITY.md).
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Windows edition
+      options:
+        - HARSHIFLIX for Windows
+        - SHIHARFLIX for Windows
+        - Both Windows editions
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: App version, Windows version, CPU, RAM and graphics
+      placeholder: "v1.2.0, Windows 11 x64, 4 cores, 16 GB, GPU model and driver"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where does it happen?
+      options:
+        - Installation or sign-in
+        - Library scan, search or metadata
+        - Profiles, images or moments
+        - Playback, fullscreen or Shorts
+        - Enhancements or export
+        - Interface, performance or another area
+    validations:
+      required: true
+  - type: input
+    id: playback
+    attributes:
+      label: Playback details, if applicable
+      description: Include the file format, codec, resolution, fullscreen state and the decoder shown under Desktop resource usage.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use fictional titles or a public test clip. Include how often this happens.
+      placeholder: |
+        1. Open ...
+        2. Select ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what happened?
+      description: Include a short, redacted error message if available.
+    validations:
+      required: true
+  - type: textarea
+    id: workaround
+    attributes:
+      label: What helped, if anything?
+      description: For video issues, did reopening the clip with software decoding change the result?
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before posting
+      options:
+        - label: I checked that my report and any attachments are safe to share publicly.
+          required: true

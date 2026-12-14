@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 308" width="1200" height="308" role="img" aria-labelledby="title desc">
+  <title id="title">Flix Media Hub</title>
+  <desc id="desc">A self-hosted media library for Windows and Android. A luminous play icon rises over an alpine skyline.</desc>
+  <defs>
+    <linearGradient id="sky" x2=".96" y2=".22">
+      <stop stop-color="#090e25"/><stop offset=".52" stop-color="#161e49"/><stop offset="1" stop-color="#373780"/>
+    </linearGradient>
+    <radialGradient id="aura">
+      <stop stop-color="#ffc3ac"/><stop offset=".25" stop-color="#ef8fbe"/><stop offset=".57" stop-color="#9265ee" stop-opacity=".78"/><stop offset="1" stop-color="#5378f8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" x2=".9" y2=".4">
+      <stop stop-color="#cb97ff"/><stop offset=".52" stop-color="#86b4ff"/><stop offset="1" stop-color="#55f0ed"/>
+    </linearGradient>
+    <linearGradient id="ice" x2=".3" y2="1">
+      <stop stop-color="#fff6ee"/><stop offset=".43" stop-color="#f8b0e3"/><stop offset="1" stop-color="#765fcd"/>
+    </linearGradient>
+    <linearGradient id="peak" x2=".2" y2="1">
+      <stop stop-color="#604bb6"/><stop offset="1" stop-color="#1b245a"/>
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop stop-color="#090e25"/><stop offset=".4" stop-color="#101632" stop-opacity=".96"/><stop offset=".68" stop-color="#111733" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="round"><rect width="1200" height="308" rx="22"/></clipPath>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="1200" height="308" fill="url(#sky)"/>
+    <ellipse cx="937" cy="192" rx="435" ry="288" fill="url(#aura)"/>
+    <g fill="none" stroke="#fbdffb" stroke-opacity=".23">
+      <circle cx="942" cy="148" r="110"/><circle cx="942" cy="148" r="147"/><circle cx="942" cy="148" r="204"/>
+    </g>
+    <path fill="#fff" opacity=".73" d="M672 78h3v3h-3zm97-34h2v2h-2zm345 9h3v3h-3zm-37 36h2v2h-2zm-497 61h2v2h-2zm161-27h2v2h-2zm105-66h2v2h-2zm309 21h2v2h-2zM794 86l1.5 6 6 1.5-6 1.5-1.5 6-1.5-6-6-1.5 6-1.5zM1068 22l1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/>
+    <path d="M895 71Q895 43 920 57L1025 118Q1047 131 1025 144L920 204Q895 218 895 190Z" fill="#e0cbff" fill-opacity=".11" stroke="url(#accent)" stroke-width="16" stroke-linejoin="round"/>
+    <path fill="#6555ab" d="M421 237 621 137 693 164 748 134 770 150 812 120 907 198 1016 152 1059 163 1107 114 1135 136 1200 86V308H421Z"/>
+    <path fill="url(#peak)" d="M387 283 608 199 708 188 738 157 763 172 839 102 864 129 882 138 899 163 930 177 979 131 997 149 1017 159 1040 186 1146 127 1200 147V308H387Z"/>
+    <path fill="url(#ice)" d="M735 199 839 102 864 129 882 138 899 163 858 140 847 139 839 114 823 155 811 153 781 184 789 160ZM918 189 979 131 997 149 1017 159 984 153 978 142 963 166 951 165Z"/>
+    <path fill="#303176" d="m839 114 8 25 11 1 41 23 51 38-43-14 8 25-52-38 9 27-22-13zM978 142l6 11 33 6 23 27-56-17 11 25-18-12z"/>
+    <path fill="#22275d" d="M424 265 635 167 664 188 700 190 742 226 794 195 830 222 857 199 915 229 1016 171 1043 187 1091 150 1123 175 1200 134V308H424Z"/>
+    <path fill="#141b43" d="M440 223 564 181 635 213 712 226 792 252 857 241 963 255 1087 195 1115 196 1200 168V308H440Z"/>
+    <path fill="#0d132e" d="M444 174 619 228 771 276 858 268 929 273 1093 233 1200 236V308H444Z"/>
+    <rect width="1200" height="308" fill="url(#fade)"/>
+    <g font-family="Segoe UI,Arial,sans-serif">
+      <text x="61" y="81" fill="#85ede7" font-size="18" letter-spacing="4" font-weight="700">SELF-HOSTED MEDIA LIBRARY</text>
+      <text x="55" y="174" fill="#fafaff" font-size="89" font-weight="800" letter-spacing="-4">Flix <tspan fill="url(#accent)">Media Hub</tspan></text>
+      <text x="61" y="229" fill="#d5ddfc" font-size="26">Windows desktop &amp; server   ·   Android player</text>
+    </g>
+    <path d="M61 266H605" stroke="#3b4368" stroke-width="3"/><path d="M61 266H268" stroke="url(#accent)" stroke-width="3"/><circle cx="268" cy="266" r="6" fill="#85ede7"/>
+  </g>
+</svg>

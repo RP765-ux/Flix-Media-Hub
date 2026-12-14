@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Setup and troubleshooting
+    url: https://github.com/RP765-ux/Flix-Media-Hub/blob/main/docs/User-guide.md
+    about: Check library setup, pairing, streaming modes and connection troubleshooting.
+  - name: Privacy and sensitive information
+    url: https://github.com/RP765-ux/Flix-Media-Hub/blob/main/SECURITY.md
+    about: Read this first if an issue involves credentials or personal information.

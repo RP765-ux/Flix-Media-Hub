@@ -1,0 +1,76 @@
+name: Android or streaming bug
+description: Record a pairing, server, local playback or streaming problem.
+title: "[Android or server] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **v1.2.0 is the first and final release.** This public report can help others reproduce a problem or find a workaround. No patch or reply is promised.
+
+        Remove private information. Never share credentials, pairing codes, QR codes, host addresses, personal paths, media or raw logs. For sensitive problems, read the [security guidance](https://github.com/RP765-ux/Flix-Media-Hub/blob/main/SECURITY.md).
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Connected PC edition
+      options:
+        - HARSHIFLIX for Windows
+        - SHIHARFLIX for Windows
+        - Local Android files only
+        - Unknown or unable to connect
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: App version, Android version and phone model
+      placeholder: "v1.2.0, Android 14, phone model or emulator"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Connection type
+      options:
+        - Phone storage
+        - Home network
+        - Tailscale
+        - Server startup or pairing
+        - Multiple connections or unknown
+    validations:
+      required: true
+  - type: input
+    id: playback
+    attributes:
+      label: Player and stream details, if applicable
+      description: Mention Direct Play or temporary buffering, native or web player, quality, file format and whether the issue affects Shorts.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use fictional titles or a public test clip. Include how often this happens.
+      placeholder: |
+        1. Open ...
+        2. Select ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what happened?
+      description: Include a short, redacted error message if available.
+    validations:
+      required: true
+  - type: textarea
+    id: workaround
+    attributes:
+      label: What helped, if anything?
+      description: Does the same clip work locally, on another network or with another player mode?
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before posting
+      options:
+        - label: I checked that my report and any attachments are safe to share publicly.
+          required: true

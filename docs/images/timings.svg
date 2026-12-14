@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="425" viewBox="0 0 1000 425" role="img" aria-labelledby="title desc">
+  <title id="title">Median PC response times in milliseconds, lower is faster</title>
+  <desc id="desc">Cast credits fell from 381.8 ms to 85.4 on SHIHARFLIX and 82.7 on HARSHIFLIX. Library and movie detail timings are on a separate scale.</desc>
+  <rect width="1000" height="425" rx="20" fill="#10172e"/>
+  <g font-family="Segoe UI,Arial,sans-serif" fill="#f3f6ff">
+    <text x="32" y="49" font-weight="700" font-size="26">Cast credits</text>
+    <text x="968" y="48" text-anchor="end" font-size="18" fill="#bcc9ef">7 requests per build   ·   median ms   ·   lower is faster</text>
+    <g font-size="19" font-weight="600">
+      <text x="32" y="97">Earlier build</text>
+      <rect x="211" y="76" width="669.105" height="26" rx="6" fill="#9ba6c7"/><text x="894" y="97">381.8</text>
+      <text x="32" y="143">SHIHARFLIX</text>
+      <rect x="211" y="122" width="149.67" height="26" rx="6" fill="#77dafa"/><text x="374" y="143">85.4</text>
+      <text x="32" y="189">HARSHIFLIX</text>
+      <rect x="211" y="168" width="144.94" height="26" rx="6" fill="#bdabff"/><text x="369" y="189">82.7</text>
+    </g>
+    <path d="M32 220H968" stroke="#364163"/>
+    <text x="32" y="268" font-weight="700" font-size="25">Library</text>
+    <text x="537" y="268" font-weight="700" font-size="25">Movie details</text>
+    <text x="968" y="268" text-anchor="end" font-size="18" fill="#bcc9ef">median ms</text>
+    <g font-size="18" font-weight="600">
+      <text x="32" y="313">SHIHARFLIX</text>
+      <rect x="189" y="294" width="250.8" height="23" rx="5" fill="#77dafa"/><text x="452" y="313">76</text>
+      <text x="32" y="355">HARSHIFLIX</text>
+      <rect x="189" y="336" width="260.7" height="23" rx="5" fill="#bdabff"/><text x="462" y="355">79</text>
+      <text x="537" y="313">SHIHARFLIX</text>
+      <rect x="694" y="294" width="75.9" height="23" rx="5" fill="#77dafa"/><text x="783" y="313">23</text>
+      <text x="537" y="355">HARSHIFLIX</text>
+      <rect x="694" y="336" width="92.4" height="23" rx="5" fill="#bdabff"/><text x="799" y="355">28</text>
+    </g>
+    <text x="32" y="399" font-size="18" fill="#bcc9ef">The two lower charts share a scale. All three charts start at zero.</text>
+  </g>
+</svg>

@@ -1,5 +1,8 @@
 # Release notes
 
+> [!IMPORTANT]
+> **[v1.2.0](https://github.com/RP765-ux/Flix-Media-Hub/releases/tag/v1.2.0) is the first and final release.** GitHub marks it as a pre-release. Development has ended. There will be no more features, bug fixes or security patches. Read the [security guidance](SECURITY.md) before enabling the optional server.
+
 ## Windows editions and Android 1.2
 
 - HARSHIFLIX for Windows uses Mount Kailash, local records and TMDB. Additional provider tools and specialized profile fields are removed from the visible interface.
