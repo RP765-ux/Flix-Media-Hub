@@ -105,3 +105,11 @@ Android 13 emulator tests covered the signed update, login, native modes, clip c
 ### Troubleshooting order
 
 Check the PC is awake, the correct address is selected and the media drive is online. Verify the pairing key before retrying sign-in. For choppy video, compare Original and Smooth. For a codec error try the web player. Recheck with enhancement jobs stopped.
+
+## Movie card layout tests
+
+The Windows and Android builds share the movie template in `web/app.js` and the styles in `web/movie-cards.css`. Cards reserve a 2:3 frame before lazy loading. The image uses `object-fit: contain` and a centered position. Text and actions have a separate layout area. No extra poster request or image conversion is needed.
+
+With Playwright for Python and Microsoft Edge installed, run `python -B tests/movie_cards.py` from the repository root. Pass a packaged static directory to check a specific edition. For Android, extract the APK as a ZIP and point the test at `assets/static`. Use `--screens path` to capture examples outside the repository.
+
+The v1.2.1 pass exercised 13 skins, each skin's matching palette plus Light Studio and High Contrast, and three widths per package. All 351 checks passed in headless Edge. The harness uses synthetic posters, long titles and sample viewing history. Separate Windows checks covered opening details, saving and removing a favourite, and starting playback. Browser checks do not establish performance on physical phones.

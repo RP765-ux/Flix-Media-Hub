@@ -1,9 +1,16 @@
 # Release notes
 
-> [!IMPORTANT]
-> **[v1.2.0](https://github.com/RP765-ux/Flix-Media-Hub/releases/tag/v1.2.0) is the first and final release.** GitHub marks it as a pre-release. Development has ended. There will be no more features, bug fixes or security patches. Read the [security guidance](SECURITY.md) before enabling the optional server.
+## [v1.2.1 · Movie cards](https://github.com/RP765-ux/Flix-Media-Hub/releases/tag/v1.2.1)
 
-## Windows editions and Android 1.2
+![Movie card comparison with sample artwork](docs/images/movie-cards.png)
+
+- Posters retain their full aspect ratio in all 13 built-in skins. Wide or square images have extra space above and below them. Tall posters can have space on either side.
+- The card keeps titles, year, scene count, watched time and controls outside the poster. Long titles wrap up to three lines. Open Details to read the complete title. The clock indicates viewing history on compact cards.
+- Play and favourite buttons stay visible on touchscreens. The movie details and actor filmography views also fit the whole poster.
+- Windows packages are full installations. Keep a backup and extract each ZIP to a new folder. Android version code 4 uses the same signing identity as version code 3.
+- The Windows developer runtime is unchanged. Use the [v1.2.0 runtime](https://github.com/RP765-ux/Flix-Media-Hub/releases/download/v1.2.0/Flix-Runtime-Windows-x64.zip) with the v1.2.1 sources.
+
+## v1.2.0 · Windows editions and Android 1.2
 
 - HARSHIFLIX for Windows uses Mount Kailash, local records and TMDB. Additional provider tools and specialized profile fields are removed from the visible interface.
 - SHIHARFLIX for Windows uses Mount Everest and retains the full metadata workflow.

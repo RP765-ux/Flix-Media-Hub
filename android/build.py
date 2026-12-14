@@ -18,7 +18,7 @@ APK.parent.mkdir(exist_ok=True)
 
 def bundle(dest):
     dest.mkdir(parents=True,exist_ok=True)
-    files='app.css app.js catalog-health.js enhancement.js fx2.js hls-1.7.3.LICENSE hls-1.7.3.min.js index.html moments.css player-settings.css player-settings.js position-index.js position-links.json qwebchannel.js skins.css workspace-ui.css workspace-ui.js'
+    files='app.css app.js catalog-health.js enhancement.js fx2.js hls-1.7.3.LICENSE hls-1.7.3.min.js index.html moments.css player-settings.css player-settings.js position-index.js position-links.json qwebchannel.js skins.css movie-cards.css workspace-ui.css workspace-ui.js'
     for name in files.split():
         shutil.copyfile(STATIC/name,dest/name)
     for name in ['android.js','android.css','native-video.js']:

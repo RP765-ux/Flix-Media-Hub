@@ -1246,14 +1246,44 @@
     if (document.visibilityState === 'hidden') visibleMoviePosterQueue.clear();
   });
 
-  function buildCard(movie, options = {}) {
-    const genres = (movie.genres || []).slice(0, 2).join(' · ');
-    const badge = options.badge ? `<span class="card-badge">${escapeHtml(options.badge)}</span>` : '';
+  function sceneCountLabel(value) {
+    const count = Number(value) || 0;
+    return count + (count === 1 ? ' scene' : ' scenes');
+  }
+
+  function cardMetadata(movie) {
+    const year = movie.year && escapeHtml(movie.year);
+    const count = sceneCountLabel(movie.scene_count);
+    const history = movie.total_watch_seconds > 0
+      ? `<span class="card-history" title="In your history · ${fmtHours(movie.total_watch_seconds)} watched">
+           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+           <span>${fmtHours(movie.total_watch_seconds)}</span></span>` : '';
+    return `<span>${year ? year + ' · ' : ''}${count}</span>${history}`;
+  }
+
+  function buildCard(movie) {
+    const title = escapeHtml(movie.title || 'Untitled');
+    const favourite = state.movieFavouriteIds.has(Number(movie.id));
+    const action = favourite ? 'Remove movie from favourites' : 'Add movie to favourites';
+    const play = movie.scene_count > 1 ? 'Play random scene from ' : 'Play ';
     const frameCount = Math.max(1, Math.min(4, Number(movie.movie_poster_frames || 2)));
     const image = `<img class="poster-img" loading="lazy" decoding="async" data-poster-url="${escapeHtml(movie.poster_url || `/api/movies/${movie.id}/poster`)}" data-poster-frames="${frameCount}" data-poster-loaded="0" data-poster-visible="0" data-poster-generation-needed="${movie.poster_generation_needed ? '1' : '0'}" src="${MOVIE_POSTER_PLACEHOLDER}" alt="${escapeHtml(movie.title)} poster">`;
-    return `<article class="movie-card" tabindex="0" role="button" aria-label="Open ${escapeHtml(movie.title)}" data-movie-id="${movie.id}">
-      <div class="poster-frame">${image}<video class="hover-preview" muted loop playsinline preload="none" aria-hidden="true"></video><span class="movie-preview-kind" hidden></span>${badge}<div class="poster-title-fallback">${escapeHtml(movie.title)}</div><div class="poster-year">${escapeHtml(movie.year || genres || `${movie.scene_count} scenes`)}</div><div class="poster-title">${escapeHtml(movie.title)}</div><button class="card-play" data-action="play" aria-label="Play random scene from ${escapeHtml(movie.title)}">▶</button></div>
-      <div class="card-bottom"><div style="min-width:0"><div class="card-title">${escapeHtml(movie.title)}</div><div class="card-subtitle">${movie.scene_count} scenes${movie.total_watch_seconds > 0 ? ` · ${escapeHtml(fmtHours(movie.total_watch_seconds))} watched` : ''}</div></div><button class="movie-favourite-btn" type="button" data-movie-favourite="${Number(movie.id)}" aria-pressed="${state.movieFavouriteIds.has(Number(movie.id))}" title="${state.movieFavouriteIds.has(Number(movie.id)) ? 'Remove movie from favourites' : 'Add movie to favourites'}">${state.movieFavouriteIds.has(Number(movie.id)) ? '♥' : '♡'}</button><button class="card-mini-play" data-action="play" title="Play random scene">▶</button></div>
+    return `<article class="movie-card" tabindex="0" role="button" aria-label="Open ${title}" data-movie-id="${movie.id}">
+      <div class="poster-frame">${image}
+        <video class="hover-preview" muted loop playsinline preload="none" aria-hidden="true"></video>
+        <span class="movie-preview-kind" hidden></span>
+        <span class="card-unavailable" aria-hidden="true">No poster</span>
+      </div>
+      <div class="card-bottom">
+        <div class="card-heading"><div class="card-title" dir="auto" title="${title}">${title}</div></div>
+        <div class="card-subtitle">${cardMetadata(movie)}</div>
+        <div class="card-actions">
+          <button class="card-mini-play" type="button" data-action="play" title="${play}${title}" aria-label="${play}${title}">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2a1 1 0 0 1 1.5-.86l10 6a1 1 0 0 1 0 1.72l-10 6A1 1 0 0 1 3 14Z"/></svg><span>Play</span>
+          </button>
+          <button class="movie-favourite-btn" type="button" data-movie-favourite="${Number(movie.id)}" aria-pressed="${favourite}" title="${action}" aria-label="${action}">${favourite ? '♥' : '♡'}</button>
+        </div>
+      </div>
     </article>`;
   }
 
@@ -1264,11 +1294,15 @@
       const id = Number(card.dataset.movieId);
       const movie = state.movies.find(m => m.id === id) || state.movieCache.get(id);
       const poster = $('.poster-img', card);
+      poster?.addEventListener('load', () => {
+        if (poster.getAttribute('src') === MOVIE_POSTER_PLACEHOLDER) return;
+        poster.closest('.poster-frame')?.classList.remove('no-poster');
+      });
       poster?.addEventListener('error', () => {
         if (poster.dataset.posterGenerationNeeded === '1') return; // Wait while the visible poster is being generated.
         const frame = $('.poster-frame', card);
         frame?.classList.add('no-poster');
-        if (poster) poster.style.display = 'none';
+
       });
       if (poster) observeMoviePoster(poster, id);
       card.addEventListener('click', (event) => {
@@ -2426,10 +2460,9 @@
     const batch=paged($('#movieGrid'),filtered,renderMovies,'movieGrid',$$('[id^=collection]').filter(e=>e.matches('select,input')).map(e=>e.value).join('|'));
     const movieGrid = $('#movieGrid');
     const groupBy = $('#collectionGroupBy')?.value || 'none';
-    const badgeFor = movie => movie.total_watch_seconds > 0 ? 'IN YOUR HISTORY' : '';
     if (groupBy === 'none') {
       movieGrid.classList.remove('is-grouped');
-      movieGrid.innerHTML = batch.map(movie => buildCard(movie, { badge: badgeFor(movie) })).join('');
+      movieGrid.innerHTML = batch.map(movie => buildCard(movie)).join('');
     } else {
       movieGrid.classList.add('is-grouped');
       const groups = new Map();
@@ -2443,7 +2476,7 @@
         if (groupBy === 'year') return (a === 'Year unknown' ? 1 : b === 'Year unknown' ? -1 : Number(b)-Number(a));
         return a.localeCompare(b, undefined, { sensitivity:'base' });
       });
-      movieGrid.innerHTML = keys.map(name => `<section class="movie-group"><div class="movie-group-heading"><h3>${escapeHtml(name)}</h3><span>${groups.get(name).length} movie${groups.get(name).length === 1 ? '' : 's'}</span></div><div class="movie-grid collection-group-grid">${groups.get(name).map(movie => buildCard(movie, { badge: badgeFor(movie) })).join('')}</div></section>`).join('');
+      movieGrid.innerHTML = keys.map(name => `<section class="movie-group"><div class="movie-group-heading"><h3>${escapeHtml(name)}</h3><span>${groups.get(name).length} movie${groups.get(name).length === 1 ? '' : 's'}</span></div><div class="movie-grid collection-group-grid">${groups.get(name).map(movie => buildCard(movie)).join('')}</div></section>`).join('');
     }
     $('#emptyState').hidden = filtered.length > 0;
     $('#movieGrid').hidden = filtered.length === 0;
@@ -2524,7 +2557,7 @@
       stop();index=i;setHero(picks[i]);stage.style.backgroundImage=hero.style.backgroundImage;hero.style.setProperty('--art',hero.style.backgroundImage||'none');hero.style.backgroundImage="none";
       badge.textContent='FEATURED   /   '+String(i+1).padStart(2,'0')+' OF '+String(picks.length).padStart(2,'0');
       $('#heroTitle').title=picks[i].title;
-      $('#heroMeta').textContent=[picks[i].scene_count+' scenes',$('#heroMeta').textContent].filter(Boolean).join('   ·   ');
+      $('#heroMeta').textContent=[sceneCountLabel(picks[i].scene_count),$('#heroMeta').textContent].filter(Boolean).join('   ·   ');
       if(stream()&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
         const from=skin()==='stream-apple'?'translateY(18px)':skin()==='stream-prime'?'translateX(40px)':'translateX(18px)';
         $('.hero-copy',hero).animate([{opacity:.2,transform:from},{opacity:1,transform:'none'}],{duration:460,easing:'ease-out'});
@@ -2636,12 +2669,7 @@
     for (const card of $$('#movieGrid .movie-card, #recentRow .movie-card')) {
       const movie = changed.get(Number(card.dataset.movieId));
       if (!movie) continue;
-      const watched = movie.total_watch_seconds > 0;
-      $('.card-subtitle',card).textContent = movie.scene_count+' scenes'+(watched?' · '+fmtHours(movie.total_watch_seconds)+' watched':'');
-      if (!card.closest('#movieGrid')) continue;
-      const badge = $('.card-badge',card);
-      if (watched && !badge) node($('.poster-frame',card),'span','IN YOUR HISTORY').className='card-badge';
-      if (!watched) badge?.remove();
+      $('.card-subtitle',card).innerHTML = cardMetadata(movie);
     }
     return true;
   }
@@ -2688,9 +2716,7 @@
           state.movieFavouriteIds = new Set((movieFavs.ids || []).map(Number));
           $$('.movie-favourite-btn[data-movie-favourite]').forEach(btn => {
             const fav = state.movieFavouriteIds.has(Number(btn.dataset.movieFavourite));
-            btn.setAttribute('aria-pressed', String(fav));
-            btn.textContent = fav ? '♥' : '♡';
-            btn.title = fav ? 'Remove movie from favourites' : 'Add movie to favourites';
+            syncMovieFavouriteButton(btn, fav);
           });
         }).catch(() => { if (!stale()) state.movieFavouriteIds = new Set(); });
       const collections = loadCustomLibraries().catch(() => { if (!stale()) { state.customLibraries = []; renderCustomLibraries(); } });
@@ -3844,7 +3870,7 @@
       moviePoster.src = detail.poster_url;
       const meta = [];
       if (detail.year) meta.push(escapeHtml(detail.year));
-      meta.push(`${detail.scene_count} scenes`);
+      meta.push(sceneCountLabel(detail.scene_count));
       if (detail.genres?.length) meta.push(escapeHtml(detail.genres.join(' · ')));
       if (detail.director) meta.push(`Directed by ${String(detail.director).split(',').map(name => `<button type="button" class="director-link" data-director-name="${escapeHtml(name.trim())}">${escapeHtml(name.trim())}</button>`).join(', ')}`);
       $('#detailMeta').innerHTML = meta.join('<span class="meta-separator">•</span>');

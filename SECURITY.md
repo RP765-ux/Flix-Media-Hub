@@ -1,13 +1,13 @@
 # Security and privacy
 
-[Flix Media Hub](README.md) · [Release files](https://github.com/RP765-ux/Flix-Media-Hub/releases/tag/v1.2.0) · [User guide](docs/User-guide.md)
+[Flix Media Hub](README.md) · [Release files](https://github.com/RP765-ux/Flix-Media-Hub/releases/tag/v1.2.1) · [User guide](docs/User-guide.md)
 
 > [!WARNING]
-> **No version receives security fixes.** v1.2.0 is the first and final release. Use trusted media, keep your operating system and drivers current, and leave the server off when you don't need it. If you need a maintained network service, choose one that receives security patches.
+> Download builds from the repository’s Releases page. Use trusted media, keep your operating system and drivers current, and leave the server off when you do not need it.
 
 ## Verify a download
 
-Download the ZIP or APK and [SHA256SUMS.txt](https://github.com/RP765-ux/Flix-Media-Hub/releases/download/v1.2.0/SHA256SUMS.txt) from the same release. In PowerShell, open the downloads folder and run the following command with the filename you chose.
+Download the ZIP or APK and [SHA256SUMS.txt](https://github.com/RP765-ux/Flix-Media-Hub/releases/download/v1.2.1/SHA256SUMS.txt) from the same release. In PowerShell, open the downloads folder and run the following command with the filename you chose.
 
 ```powershell
 Get-FileHash -Algorithm SHA256 -LiteralPath .\HARSHIFLIX-Windows-x64.zip

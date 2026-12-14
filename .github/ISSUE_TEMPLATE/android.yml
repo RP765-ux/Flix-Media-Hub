@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        **v1.2.0 is the first and final release.** This public report can help others reproduce a problem or find a workaround. No patch or reply is promised.
+        This public report can help others reproduce a problem or find a workaround. Include your version and the active skin if the issue affects appearance.
 
         Remove private information. Never share credentials, pairing codes, QR codes, host addresses, personal paths, media or raw logs. For sensitive problems, read the [security guidance](https://github.com/RP765-ux/Flix-Media-Hub/blob/main/SECURITY.md).
   - type: dropdown
@@ -24,7 +24,7 @@ body:
     id: environment
     attributes:
       label: App version, Android version and phone model
-      placeholder: "v1.2.0, Android 14, phone model or emulator"
+      placeholder: "v1.2.1, Android 14, phone model or emulator"
     validations:
       required: true
   - type: dropdown

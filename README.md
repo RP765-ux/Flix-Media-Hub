@@ -1,7 +1,7 @@
 ![Flix Media Hub — self-hosted media library for Windows and Android](docs/images/banner.svg)
 
 <p align="center">
-  <a href="https://github.com/RP765-ux/Flix-Media-Hub/releases/tag/v1.2.0"><img alt="GitHub release v1.2.0" src="https://img.shields.io/github/v/release/RP765-ux/Flix-Media-Hub?include_prereleases&amp;logo=github&amp;style=for-the-badge&amp;color=725ed6&amp;label=Release"></a>
+  <a href="https://github.com/RP765-ux/Flix-Media-Hub/releases/tag/v1.2.1"><img alt="GitHub release v1.2.1" src="https://img.shields.io/github/v/release/RP765-ux/Flix-Media-Hub?include_prereleases&amp;logo=github&amp;style=for-the-badge&amp;color=725ed6&amp;label=Release"></a>
   <a href="https://github.com/RP765-ux/Flix-Media-Hub/releases"><img alt="Total GitHub release asset downloads" src="https://img.shields.io/github/downloads/RP765-ux/Flix-Media-Hub/total?style=for-the-badge&amp;label=Downloads&amp;color=007b71"></a>
   <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-1769b0?style=for-the-badge">
   <img alt="Android 13 or later" src="https://img.shields.io/badge/Android-13%2B-00755c?style=for-the-badge&amp;logo=android&amp;logoColor=white">
@@ -10,20 +10,20 @@
 <p align="center"><strong>Browse a movie by cast, save a scene down to the second and play it on your phone.</strong><br>
 Keep the files on your Windows PC or open local videos directly on Android.</p>
 
-> [!IMPORTANT]
-> **v1.2.0 is the first and final release.** There will be no further app updates, features, bug fixes or security patches. GitHub lists the download as a pre-release. Read the [security guidance](SECURITY.md) before starting a server.
+> [!TIP]
+> **New in v1.2.1** · See the full poster in every built-in skin. Titles, year, scene count and playback controls now sit below the artwork. [See the new cards](#screenshots) · [Release notes](RELEASES.md)
 
 ## Download
 
 <p align="center">
-  <a href="https://github.com/RP765-ux/Flix-Media-Hub/releases/download/v1.2.0/HARSHIFLIX-Windows-x64.zip"><img src="docs/images/get-harshiflix.svg" width="260" alt="Download HARSHIFLIX for Windows x64, ZIP"></a>
-  <a href="https://github.com/RP765-ux/Flix-Media-Hub/releases/download/v1.2.0/SHIHARFLIX-Windows-x64.zip"><img src="docs/images/get-shiharflix.svg" width="260" alt="Download SHIHARFLIX for Windows x64, ZIP"></a>
-  <a href="https://github.com/RP765-ux/Flix-Media-Hub/releases/download/v1.2.0/SHIHARFLIX-Android.apk"><img src="docs/images/get-android.svg" width="260" alt="Download SHIHARFLIX for Android 13+, APK"></a>
+  <a href="https://github.com/RP765-ux/Flix-Media-Hub/releases/download/v1.2.1/HARSHIFLIX-Windows-x64.zip"><img src="docs/images/get-harshiflix.svg" width="260" alt="Download HARSHIFLIX for Windows x64, ZIP"></a>
+  <a href="https://github.com/RP765-ux/Flix-Media-Hub/releases/download/v1.2.1/SHIHARFLIX-Windows-x64.zip"><img src="docs/images/get-shiharflix.svg" width="260" alt="Download SHIHARFLIX for Windows x64, ZIP"></a>
+  <a href="https://github.com/RP765-ux/Flix-Media-Hub/releases/download/v1.2.1/SHIHARFLIX-Android.apk"><img src="docs/images/get-android.svg" width="260" alt="Download SHIHARFLIX for Android 13+, APK"></a>
 </p>
 
-<p align="center"><a href="https://github.com/RP765-ux/Flix-Media-Hub/releases/tag/v1.2.0">All release files</a> · <a href="https://github.com/RP765-ux/Flix-Media-Hub/releases/download/v1.2.0/SHA256SUMS.txt">SHA-256 checksums</a> · <a href="docs/Illustrated-Handbook.pdf">Illustrated handbook</a> · <a href="docs/User-guide.md">User guide</a></p>
+<p align="center"><a href="https://github.com/RP765-ux/Flix-Media-Hub/releases/tag/v1.2.1">All release files</a> · <a href="https://github.com/RP765-ux/Flix-Media-Hub/releases/download/v1.2.1/SHA256SUMS.txt">SHA-256 checksums</a> · <a href="docs/Illustrated-Handbook.pdf">Illustrated handbook</a> · <a href="docs/User-guide.md">User guide</a></p>
 
-Each Windows ZIP is about 435 MiB. The Android APK is 774 KiB. The download counter includes all release assets, including developer files.
+Each Windows ZIP is about 435 MiB. The Android APK is 778 KiB. The download counter includes all release assets, including developer files.
 
 [Editions](#compare-editions) · [Set up](#quick-start) · [Screenshots](#screenshots) · [Features](#features) · [PC specs](#system-requirements) · [GPU decoding](#gpu-decoding) · [Performance](#performance) · [FAQ](#faq) · [Roadmap](#roadmap) · [Credits](#inspiration-and-credits)
 
@@ -31,7 +31,7 @@ Each Windows ZIP is about 435 MiB. The Android APK is 774 KiB. The download coun
 
 | | <img src="docs/images/kailash.png" width="78" alt="Mount Kailash"><br>HARSHIFLIX | <img src="docs/images/everest.png" width="78" alt="Mount Everest"><br>SHIHARFLIX | <img src="docs/images/android.png" width="78" alt="Green landscape"><br>SHIHARFLIX |
 | --- | --- | --- | --- |
-| **Platform** | [Windows x64 ZIP](https://github.com/RP765-ux/Flix-Media-Hub/releases/download/v1.2.0/HARSHIFLIX-Windows-x64.zip) | [Windows x64 ZIP](https://github.com/RP765-ux/Flix-Media-Hub/releases/download/v1.2.0/SHIHARFLIX-Windows-x64.zip) | [Android 13+ APK](https://github.com/RP765-ux/Flix-Media-Hub/releases/download/v1.2.0/SHIHARFLIX-Android.apk) |
+| **Platform** | [Windows x64 ZIP](https://github.com/RP765-ux/Flix-Media-Hub/releases/download/v1.2.1/HARSHIFLIX-Windows-x64.zip) | [Windows x64 ZIP](https://github.com/RP765-ux/Flix-Media-Hub/releases/download/v1.2.1/SHIHARFLIX-Windows-x64.zip) | [Android 13+ APK](https://github.com/RP765-ux/Flix-Media-Hub/releases/download/v1.2.1/SHIHARFLIX-Android.apk) |
 | **Best for** | General collections, SFW interface | Private collections, extended NSFW tools | Streaming from either PC edition or playing phone files |
 | **Catalog** | Hosts its own library | Hosts its own library | Uses the connected account's library |
 | **Metadata** | Local records and TMDB | Local, TMDB, TPDB and StashDB | Follows the host's providers and permissions |
@@ -51,6 +51,10 @@ Both PC editions start with empty actor image categories. **HARSHIFLIX changes t
 The [pairing guide](docs/User-guide.md#pair-a-phone-with-your-pc) covers Wi-Fi and private remote access with Tailscale. Run `Stop Media Server.bat` to end sharing.
 
 ## Screenshots
+
+**Movie cards in GlassFin** · A single frame fits portrait, wide, square and tall posters without stretching. Any extra space stays around the image. The examples use test artwork.
+
+![Movie cards with full artwork and separate title, Play and favourite controls](docs/images/movie-cards.png)
 
 **HARSHIFLIX on Windows** · Open the featured title, inspect its scenes or jump to another collection.
 
@@ -122,7 +126,7 @@ These measurements used a single PC, a local TLS connection and the same isolate
 
 The PC holds the catalog, account records and playback history. Optional provider searches send information to the provider you select. The phone gateway uses TLS, checks pairing and account access, and issues a time-limited session.
 
-Keep sharing private. Avoid public port forwarding. Approve only your devices, restrict access and stop the server when you finish. **This release will receive no security updates.** Review [data storage, network precautions and checksum verification](SECURITY.md).
+Keep sharing private. Avoid public port forwarding. Approve only your devices, restrict access and stop the server when you finish. Review [data storage, network precautions and checksum verification](SECURITY.md).
 
 ## FAQ
 
@@ -165,8 +169,9 @@ F11 requests higher priority for the player and lower priority for eligible back
 
 | Milestone | Status |
 | --- | --- |
-| Windows general and extended editions, Android companion, private server, guides and tests | **Delivered in [v1.2.0](https://github.com/RP765-ux/Flix-Media-Hub/releases/tag/v1.2.0)** |
-| Future features, maintenance releases and security fixes | **None. Development has ended.** |
+| Windows general and extended editions, Android companion, private server, guides and tests | [v1.2.0](https://github.com/RP765-ux/Flix-Media-Hub/releases/tag/v1.2.0) |
+| Full poster fit, readable titles, touch controls and cross-skin tests | [v1.2.1](https://github.com/RP765-ux/Flix-Media-Hub/releases/tag/v1.2.1) |
+| Physical Android device checks and off-site streaming tests | Open testing priorities, no date scheduled |
 
 [Record a Windows bug](https://github.com/RP765-ux/Flix-Media-Hub/issues/new?template=windows.yml) · [Record an Android or streaming bug](https://github.com/RP765-ux/Flix-Media-Hub/issues/new?template=android.yml) · [Browse known issues](https://github.com/RP765-ux/Flix-Media-Hub/issues)
 
